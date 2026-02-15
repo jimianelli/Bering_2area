@@ -1,0 +1,149 @@
+# Figures
+
+```{r fshfigs}
+#| output: asis
+#| echo: false
+# printfig("genetics.pdf", 85)
+printfig("catch.png", 1)
+printfig("fsh_psc_cpue.png", 67)
+printfig("catch_sex.png", 2)
+printfig("catch_distn_a.png", 3)
+#printfig("fsh_cpue.png", 4)
+printfig("catchp.png", 5)
+printfig("roe.png", 8)
+printfig("catch_distn_b.png", 6)
+# printfig("cpue_bseason.png",7)
+printfig("fleet_dispersal.png", 9)
+printfig("fsh_wt_freq.png", 72)
+printfig("fsh_wt_freq_week.png", 73)
+printfig("fsh_lenfreq.png", 82)
+
+printfig("catage.png", 10)
+printfig("fsh_cohort_locales.png", 84)
+```
+
+\clearpage
+
+```{r mainfigs}
+#| echo: false
+#| output: asis
+i <- 11
+printfig("bts_biom.png", i)
+i <- i + 1
+printfig("bts_temp.png", i)
+i <- i + 1
+# printfig("bts_temp_cpue.png",i);
+i <- i + 1
+printfig("bts_3d.png", i)
+i <- i + 1
+printfig("cog.png", 100)
+printfig("bts_age_comp.png", i)
+i <- i + 1
+printfig("bts_lenfreq.png", 83)
+#printfig("vastage_vs_db.png", 27)
+# printfig("wtage_bts.png",94);
+printfig("ATS_maps.png", 18)
+printfig("ats_data.png", 19)
+printfig("at_age.png", 74)
+printfig("AVO_Series_change.png", 99)
+printfig("cog_AVO_ATS.png", 103)
+printfig("avo_map_yr.png", 16)
+printfig("fsh_lw_month.png", 23)
+printfig("fsh_lw_anom_str_yr_box.pdf", 24)
+#fsh_lw_anom_yr_box
+printfig("fsh_lw_anom_yr_box.pdf", 25)
+printfig("fsh_wtage_comb.pdf", 20)
+printfig("fsh_wtage_data_pred.pdf", 88)
+printfig("fsh_wtage_strata.png", 21)
+printfig("fsh_wtage_strata_yr.pdf", 22)
+```
+
+```{r modfigs}
+#| output: asis
+#| echo: false
+printfig("mod_mean_age.pdf", 35)
+printfig("mod_fsh_sel.pdf", 36)
+printfig("mod_fsh_age.pdf", 37)
+printfig("mod_bts_sel.pdf", 40)
+printfig("mod_bts_age.pdf", 41)
+printfig("mod_ats_sel.pdf", 42)
+printfig("mod_ats_age.pdf", 43)
+printfig("mod_fit_agg_comp.png", 104)
+printfig("mod_osa.png", 105)
+printfig("mod_data.pdf", 30)
+printfig("mod_cpue_fit.pdf", 38)
+printfig("mod_avo_fit.pdf", 39)
+printfig("mod_bts_biom.png", 33)
+printfig("mod_ats_biom.pdf", 34)
+
+
+printfig("MLE_v_post.png", 98)
+printfig("mcmc_pairs.png", 55)
+printfig("mcmc_marg.png", 56)
+printfig("mcmc_marg_fmsy.png", 87)
+printfig("acoustic_ppl.png", 93)
+printfig("ssb_v_2018.png", 96)
+printfig("like_profile.pdf", 106)
+#printfig("post_profile.png", 95)
+
+printfig("mod_retro.pdf", 52)
+printfig("mod_retroR.pdf", 97)
+printfig("retro_cohort_termyr.png", 101)
+printfig("retro_cohort.png", 102)
+printfig("retro_sel.png",89)
+printfig("retro_sel_mnage.png", 90)
+printfig("fmsy_sel.pdf", 92)
+printfig("f35_hat.png", 107)
+
+printfig("mod_hist.pdf", 46)
+printfig("mod_ser.pdf", 44)
+printfig("mod_F.pdf", 45)
+printfig("mod_phase.pdf", 47)
+printfig("proj_ssb.pdf", 65)
+printfig("mod_rec.pdf", 48)
+printfig("mod_srr.pdf", 49)
+printfig("mod_rs.pdf", 50)
+printfig("mod_regimes.pdf", 86)
+printfig("age_diversity.pdf", 51)
+printfig("tier3_proj.pdf", 53)
+printfig("tier3_proj_alt3.pdf", 54)
+# printfig("sa_density.png",61)
+# printfig("sel_comp_vast.pdf",61)
+# printfig("poll_cod_rec.png",62)
+```
+
+\clearpage
+
+```{r, results='asis'} 
+#| echo: false 
+a <- knitr::knit_child("doc/modeleq.qmd", quiet = T) 
+cat(a, sep = "\n") 
+``` 
+
+\clearpage
+
+```{r, results='asis'}
+#| echo: false
+a <- knitr::knit_child("doc/envecorisk.qmd", quiet = T)
+cat(a, sep = "\n")
+```
+
+\clearpage
+
+```{r, results='asis'}
+#| echo: false
+a <- knitr::knit_child("doc/vast.qmd", quiet = T)
+cat(a, sep = "\n")
+```
+
+\clearpage
+```{r paramsect, results='asis'}
+#| echo: false
+# TODO: params.qmd requires legacy R/pm24.R which has path issues
+# Skipping for now - parameter tables need legacy directory structure
+# a <- knitr::knit_child("doc/params.qmd", quiet = T)
+# cat(a, sep = "\n")
+cat("\\textit{Parameter section temporarily omitted - requires legacy paths}")
+```
+
+\clearpage

@@ -1,0 +1,17 @@
+project:
+  type: default
+
+bibliography: references.bib
+
+format:
+  html:
+    toc: true
+    toc-depth: 2
+  pdf:
+    documentclass: article
+    keep-tex: true
+
+execute:
+  echo: false
+  warning: false
+  message: false

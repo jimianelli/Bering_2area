@@ -1,0 +1,56 @@
+# Introduction
+
+## General
+
+Walleye pollock (*Gadus chalcogrammus*; hereafter referred to as
+pollock) are broadly distributed throughout the North Pacific with the
+largest concentrations found in the Eastern Bering Sea. Also known as
+Alaska pollock, this species continues to play important roles
+ecologically and economically.
+
+## Review of Life History
+
+In the EBS pollock generally spawn during March-May and in relatively
+localized regions during specific periods (@bailey2000 ). Generally
+spawning begins nearshore north of Unimak Island in March and April and
+later near the Pribilof Islands (@bacheler2010). Females spawn in batches
+with up to 10 batches of eggs per female per year (during the
+peak spawning period). Eggs and larvae of EBS pollock are planktonic for
+a period of about 90 days and appear to be sensitive to environmental
+conditions. These conditions likely affect their dispersal into
+favorable areas (for subsequent separation from predators) and also
+affect general food requirements for over-wintering survival (@gann2015,
+@heintz2013, @hunt2011, @ciannelli2004). @duffy2016 provide a review of
+the early life history of EBS pollock.
+
+Throughout their range juvenile pollock feed on a variety of planktonic
+crustaceans, including calanoid copepods and euphausiids. In the EBS
+shelf region, one-year-old pollock are found throughout the water
+column, but also commonly occur in the NMFS bottom trawl survey. Ages 2
+and 3 year old pollock are rarely caught in summer bottom trawl survey
+gear and are more common in the midwater zone as detected by mid-water
+acoustic trawl surveys. Younger pollock are generally found in the more
+northern parts of the survey area and appear to move to the southeast as
+they age (@buckley2009). Euphausiids, principally *Thysanoessa inermis*
+and *T. raschii*, are among the most important prey items for pollock in
+the Bering Sea (@livingston1991; @lang2000; @brodeur2002;
+@ciannelli2004; @lang2005). Pollock diets become more piscivorous with
+age, and cannibalism has been commonly observed in this region. However,
+@buckley2015 showed spatial patterns of pollock foraging varies by size
+of predators. For example, the northern part of the shelf region between
+the 100 and 200 m isobaths (closest to the shelf break) tends to be more
+piscivorous than pollock found in more near-shore shallow areas.
+
+## Stock structure
+
+Stock structure for EBS pollock was evaluated in @ianelli2015. In that
+review past work on genetics (e.g., @bailey1999, @canino2005) provided
+insight on genetic differentiation. The investigation also compared
+synchrony in year-classes and growth patterns by region. Pollock samples
+from areas including Zhemchug Canyon, Japan, Prince William Sound,
+Bogoslof, Shelikof, and the Northern Bering Sea were processed and
+results presented in @ianelli2021. Relative to genetics research pursued
+at the AFSC, we presented in @ianelli2023a noted that the
+genetic groups mostly aligned with the current stock-management
+delineations. However, the Aleutian Islands and Bogoslof "stocks" showed
+subtle differentiation from the GOA management group.

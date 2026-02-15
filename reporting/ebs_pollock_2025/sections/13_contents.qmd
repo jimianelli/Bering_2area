@@ -1,0 +1,10 @@
+# List of contents, tables and figures {#sec-contents}
+
+```{r}
+#| results: asis
+if (knitr::is_latex_output()) {
+  cat("\\tableofcontents\n\\clearpage\n\\listoftables\n\\clearpage\n\\listoffigures\n")
+} else {
+  cat("Contents, tables, and figures lists are available in the PDF output.\n")
+}
+```

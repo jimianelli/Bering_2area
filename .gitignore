@@ -1,0 +1,13 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.vscode/
+.quarto/
+*_cache/
+*_files/
+*.html
+*.pdf
+*.aux
+*.log
+*.tex

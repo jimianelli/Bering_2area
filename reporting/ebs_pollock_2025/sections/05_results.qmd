@@ -1,0 +1,407 @@
+# Results
+
+## SPoRC outputs (draft)
+
+This subsection summarizes SPoRC outputs generated from the new RTMB pipeline. Treat these results as a parallel draft until the legacy SAFE tables and figures are fully migrated or reproduced within SPoRC.
+
+```{r}
+if (is.null(model)) {
+  cat("Model outputs not found in ", results_dir, ". Run analysis/run_scenarios.R.\n", sep = "")
+}
+```
+
+### Spawning biomass and recruitment
+
+```{r}
+if (!is.null(model) && !is.null(data)) {
+  get_series <- function(x, years, label) {
+    if (is.null(x)) return(NULL)
+    if (is.matrix(x)) vec <- as.numeric(x[1, ])
+    else if (is.array(x) && length(dim(x)) >= 2) vec <- as.numeric(x[1, ])
+    else vec <- as.numeric(x)
+    n <- min(length(vec), length(years))
+    data.frame(Year = years[seq_len(n)], value = vec[seq_len(n)], Series = label)
+  }
+
+  series_list <- list(
+    get_series(model$rep$SSB, data$years, "SSB"),
+    get_series(model$rep$Rec, data$years, "Recruitment")
+  )
+  series_list <- Filter(Negate(is.null), series_list)
+
+  if (length(series_list) == 0) {
+    cat("SSB/Recruitment series not found in model$rep.\n")
+  } else {
+    series <- do.call(rbind, series_list)
+    ggplot(series, aes(x = Year, y = value)) +
+      geom_line() +
+      facet_wrap(~Series, scales = "free_y", ncol = 1) +
+      labs(x = "Year", y = NULL) +
+      noaa_theme()
+  }
+}
+```
+
+### Fishery selectivity
+
+```{r}
+if (!is.null(model) && !is.null(data) && !is.null(model$rep$fish_sel)) {
+  if (!requireNamespace("ggridges", quietly = TRUE)) {
+    cat("Package 'ggridges' is required for the selectivity plot.\n")
+  } else {
+    library(ggridges)
+
+    sel <- model$rep$fish_sel
+    df <- as.data.frame.table(sel, responseName = "value", stringsAsFactors = FALSE)
+    names(df) <- c("Region", "YearIndex", "Age", "Sex", "Fleet", "value")
+
+    df$Region <- as.integer(df$Region)
+    df$YearIndex <- as.integer(df$YearIndex)
+    df$Age <- as.integer(df$Age)
+    df$Sex <- as.integer(df$Sex)
+    df$Fleet <- as.integer(df$Fleet)
+    df$Year <- data$years[df$YearIndex]
+
+    df <- df[df$Region == 1 & df$Sex == 1 & df$Fleet == 1 & !is.na(df$value), ]
+    if (nrow(df) == 0) {
+      cat("No fishery selectivity values found after filtering.\n")
+    } else {
+      df$rel <- ave(df$value, df$Year, FUN = function(x) {
+        max_x <- max(x, na.rm = TRUE)
+        if (is.finite(max_x) && max_x > 0) x / max_x else x
+      })
+
+      df$Year <- factor(df$Year, levels = sort(unique(df$Year), decreasing = TRUE))
+
+      ggplot(df, aes(x = Age, y = Year, height = rel, fill = rel)) +
+        geom_ridgeline_gradient(scale = 3, rel_min_height = 0.01, size = 0.2) +
+        scale_fill_gradient(
+          low = noaa_colors["light_blue"],
+          high = noaa_colors["navy"],
+          name = "Rel. sel."
+        ) +
+        labs(title = "Fishery selectivity (relative)", x = "Age", y = "Year") +
+        theme(legend.position = "right")
+    }
+  }
+}
+```
+
+The input sample size (as tuned in 2016 using "Francis Weights") can be
+evaluated visually for consistency with expectations of mean annual age
+for the different gear types (@fig-mod_mean_age; @francis2011). The
+estimated selectivity pattern changes over time and reflects to some
+degree the extent to which the fishery is focused on particularly
+prominent year-classes (@fig-mod_fsh_sel). The model fits the fishery
+age-composition data quite well under this form of selectivity
+(@fig-mod_fsh_age).
+
+Bottom-trawl survey selectivity estimates are shown in @fig-mod_bts_sel.
+The pattern of bottom trawl survey age composition data in recent years
+shows a decline in the abundance of age 10+ pollock since 2011
+(@fig-mod_bts_age). Through the time series of the available data, the
+model predicted proportions of the 2012 and 2013 year classes varied in
+terms of under- and over- estimates as the 2013 year-class became more
+common in the data (@fig-mod_bts_age). The ATS selectivity varies
+slightly among ages and years (@fig-mod_ats_sel). This enhances the fit
+to the age composition data while still tracking the large year classes
+through the population (@fig-mod_ats_age). Overall fits to the composition data
+(appropriately weighted by the effective sample sizes) are shown in @fig-mod_fit_agg_comp.
+The general fit to the age composition data was good, despite some occasional
+outlier residuals (@fig-mod_osa).
+
+
+## Evaluation of Model(s) and Associated Uncertainty
+
+### Sensitivity to model specification
+
+<!-- In the [September 2024 assessment evaluation](https://afsc-assessments.github.io/ebs_pollock_safe/doc/sept.html) -->
+In the [Sept. 2024 document]( https://www.npfmc.org/library/safe-reports/2024/EBSpollock_sept.pdf).
+a detailed set of sensitivities were presented regarding assumptions
+about the stock-recruitment relationship (SRR). Additionally, an alternative natural
+mortality-at-age and year matrix (from the CEATTLE model results) was tested along
+with some preliminary model applications using alternative software platforms
+and a numbe of SSC requests. Please refer to that work and that from 2023 for
+recent sensitivities. 
+
+A sensitivity of droppimg new survey data sequentially from the updated 
+model 23 indicated relative minor changes regarding impact on spawning biomass 
+(@fig-mod_data). From this we conclude that the key change from the 2023 *assessment
+result* (@fig-mod_data; top panel) is due to the updated new information on the fishery
+catch-at-age from 2023.   Diagnostics comparing changes relative to model fits are
+given in \cref{tbl:modfits}. A comparison of management quantities for the
+recommended model is given in \cref{tbl:mgtquants}).
+
+
+In the 2020 assessment, SRR evaluations related to Tier 1 classification
+showed that dropping the influence of the 1978 year-class in the
+estimation lowered the steepness of the curve and that when the
+influence of the prior distribution was removed the residual pattern for
+estimates near the origin was particularly bad (all below the curve).
+From those results we conclude that the prior specification was
+appropriate because we place priority on fitting estimated recruits near
+the slope at the origin better. In the 2021 assessment we showed that
+conditioning the SRR to fit the condition of having the "actual"
+$F_{MSY}$ equal some $F_{MSY}$ proxies (e.g., equal $F_{35\%}$) resulted
+in more conservative ABCs due to shallower initial slopes. A conclusion
+from these exercises was that the SPR proxy for $F_{MSY}$ implies a
+reasonable "shape" to the SRR.
+
+The fit to the early Japanese fishery CPUE data (Low and Ikeda 1980) was
+consistent with the estimated population trends for this period
+(@fig-mod_cpue_fit). The model fits the fishery-independent index from
+the 2006--2024 AVO data well through most of the period but the model
+predicts lower biomass than the index data indicate in 2022 but a bit higher than
+the 2024 estimate (@fig-mod_avo_fit). The model fits to the bottom-trawl survey biomass
+(the density-dependent corrected series) were reasonable and within the
+observation error bounds (@fig-mod_bts_biom). The model fit to the BTS
+biomass index predicts fewer pollock than observed in the 2014 and 2015
+survey but then varied in subsequent years (@fig-mod_bts_biom). The fit
+to the acoustic-trawl survey biomass series (including the USV data from
+2020) was consistent with the specified observation uncertainty
+(@fig-mod_ats_biom).
+
+The estimated parameters and standard errors are provided
+[online](https://github.com/afsc-assessments/ebs_pollock_safe/blob/main/2024/runs/m23/pm.std).
+The code for the model (with dimensions and links to parameter names)
+and input files are available
+[here](https://github.com/afsc-assessments/ebswp/tree/main).
+
+
+### Convergence status and criteria
+
+Convergence status was based on the maximum gradient being less than
+1e-3 and evaluated using MCMC criteria for finding the modes for key
+parameters. The MCMC results indicated that all of the Rhat\<1.01 and
+ESS\>400 using the R package ‘adnuts\` were satisfactory (@monnahan2024).
+
+
+As in past assessments, we evaluated the multivariate posterior
+distribution using Monte-Carlo Markov chain (MCMC) simulation methods.
+This year we adopted the no-uturn sampling approach from ADMB but
+upgraded and packaged within R (adnuts, @monnahan2018). This allowed
+thorough sampling diagnostics and was able to sample the posterior
+efficiently within a few hours (or less). This new package also
+demonstrated that the asymptotic parameter standard deviations were
+reasonable approximations of the marginal densities from the integrated
+posterior distribution (@fig-MLE_v_post). As before, we evaluated how
+selected parameters relate by doing a pairwise (along with their
+marginal distributions; @fig-mcmc_pairs). This illustrates how key
+parameters relate to management parameters of interest. For example, the
+stock recruitment steepness is negatively correlated to the resulting
+$B_{MSY}$ estimate. We also compare the point estimates (highest
+posterior density) with the mean of the posterior marginal distribution
+of the `r thisyr` spawning biomass. This showed that the point estimate
+was similar to the mean of the marginal posterior distribution
+(@fig-mcmc_marg). As an additional part of the Tier 1 consideration, we
+evaluated the posterior density of $F_{MSY}$ and it is provided in
+@fig-mcmc_marg_fmsy for reference.
+
+For the main model fits, we produced posterior predictive distributions (e.g.,
+for the two acoustic indices in @fig-acoustic_ppl. Additionally, we
+developed some preliminary diagnostics to evaluate how the model's
+posterior components affect key parameters of interest. For example, it
+is useful to know the relative impact of the 2018 year-class on the next
+year's spawning biomass (@fig-ssb_v_2018). 
+<!-- Additionally, what different -->
+<!-- components (in negative log-likelihood terms) conflict or interact with -->
+<!-- such a critical parameter (@fig-post_profile). -->
+
+### Likelihood profile 
+
+Near term stock projection magnitude depends largely on the estimate
+of the 2018 year class. As such we profiled model fits for 33 fixed values
+of that year-class and examined the negative log-likelihood components 
+(@fig-like_profile). Most of the data components were consistent
+with global estimate of the 2018 year-class.
+
+### Retrospective analysis (within model)
+
+We ran a twenty-year retrospective analysis by sequential removal of all data
+annually beginning with 2024 and ending in 2005 (@fig-mod_retro). 
+While variable, the confidence bounds of the retrospective patterns
+overlapped in all years reflecting the general model uncertainty rather than
+a consistent retrospective pattern.
+In 2023, the lower than expected survey
+biomass estimate followed by lower acoustic estimates in 2024
+has created a significant retrospective
+pattern (Mohn's $\rho$ equal to
+r round(rhoMohn10,3) for the 10 year retrospective).
+This pattern can be explained by the very optimistic estimates of the 2018
+year class which has declined somewhat. 
+
+For the recruitment side, the retrospective pattern shows two key
+results. First, the 2018 year-class (age 1 recruits in 2019) shows up as
+a big estimate just this year (@fig-mod_retroR). Second, the
+retrospective pattern shows how an equally abundant year-class occurred
+from the 2012 year-class for three years (with data terminating in 2016,
+2017, and 2018). Then, in 2019 and in subsequent years that estimate
+dropped by over 10% and became the 2012 and the 2013 year-class. In the
+2022 assessment we adjusted the value downwards to be equal to the mean
+of some earlier year classes. This year, we simply accepted the estimate
+for projections given a better confirmation on the magnitude of the 2018
+year class.
+
+Related to this issue of consistency in year-class estimation, and in
+response to an SSC request, we evaluated how the influence of additional
+years of data affected year-class estimates. @fig-retrocohtyr and
+@fig-retrocoh illustrate how year-class estimates can vary for
+retrospective analyses. These figures show some of the change in
+relative abundance between the 2012 and 2013 year-classes and how the
+2008 year estimate dissipated some as more data became available.
+
+In response to previous SSC requests to evaluate how selectivity is used
+for ABC and catch advice, we used the retrospective runs to show how the
+"projected" selectivity compared with subsequent estimates which had the
+benefit of more data (@fig-retro_sel). To explain this figure, and
+taking the 2023 panel as an example, the blue line in that panel
+represents the projected estimate from the 2022 "peel" (the current
+model projecting to 2023 using only data up until 2022). The dots
+represent estimates from each "peel" and the dots in the 2022 panel are
+based on this year's estimated selectivity. In general, the projected
+selectivity conformed reasonably well with subsequent estimates. To
+further summarize these results, we also computed a summary statistic as
+the mean age of selection (independent of any age-specific stock size):
+
+$\bar a =\frac{\sum{S_a a}}{\sum{S_a}}$
+
+where $S_a$ is the selectivity at age (ages 1 to 11). This statistic
+showed that recently the projection was biased towards younger pollock
+but earlier on, the bias was toward older fish (@fig-retro_sel_mnage).
+
+Since selectivity varies over time, and the fact that fishing mortality
+rates for management advice depend on the assumed future selectivity, we
+evaluate the pattern of $F_{MSY}$ rates given different selectivity
+assumptions (i.e., @fig-mod_fsh_sel). In the 2020 and 2021 assessment,
+because of the indications of small pollock being unusually present in
+the fishery, we chose a selectivity pattern from history that reflected
+tendency towards younger fish (specifically, that from 2005). Using the
+statistic on mean selected age, we found that the corresponding
+$F_{MSY}$ showed a correlation (@fig-fmsy_sel). This figure reveals how
+shifts in the relative age of fish selected impact $F_{MSY}$ estimates.
+
+Examining the retrospective projections of $F_{35\%}$ based on projected
+method of specifying selectivity (e.g., using a recent 2 or 5 year mean)
+was completed. The results showed that the 5-year average was the most
+consistent with the final estimates of $F_{35\%}$ in the terminal year. However,
+none of the methods were particularly good at predicting the final values (based on comparing
+190 estimates with predictions:
+
+| Years averaged | Sums of squares   |
+|------|----------------|
+| 1    | 23.28    |
+| 2    | 22.72    |
+| 3    | 22.35    |
+| 4    | 22.07    |
+| 5    | 22.05    |
+|------|----------------|
+
+An example depiction of predicted versus current estimated values is shown in 
+@fig-f35_hat. We therefore selected the 5-year average as the most appropriate.
+is appropriate.
+
+The time series of begin-year biomass estimates (ages 3 and older)
+suggests that the abundance of Eastern Bering Sea pollock remained at a
+high level from 1982--88, with estimates ranging from 8 to 12 million t
+(@tbl-biom3plus).
+<!-- \cref{tbl:biom3plus}. -->
+Historically, biomass levels increased from 1979
+to the mid-1980s due to the strong 1978 and relatively strong 1982 and
+1984 year classes recruiting to the fishable population. The stock is
+characterized by peaks in the mid-1980s, the mid-1990s and again appears
+to be increasing to a peak of more than 12 million t in 2016 following
+the low in 2008 of `r round(M$age3plus[45]/1000,2)` million t. The
+estimate for `r thisyr` is trending downward and at
+`r round(M$age3plus[length(M$age3plus)]/1000,2)` million t with
+`r nextyr` estimated at `r round(M$age3plus1/1000,2)` million t.
+
+
+
+### Historical retrospectives
+
+The estimates of age 3+ pollock biomass showed a
+large drop last year compared to several of the earlier years but this
+has reversed in the current assessment (@fig-mod_hist, @tbl-biom3plus).
+<!-- \cref{tbl:biom3plus}). -->
+
+## Population trends
+
+### Fishing intensity
+
+The level of fishing relative to biomass estimates shows that the
+spawning exploitation rate (SER, defined as the percent removal of egg
+production in each spawning year) has been mostly below 20% since 1980
+(@fig-mod_ser). During 2006 and 2007 the rate averaged more than 20% and
+the average fishing mortality increased during the period of stock
+decline. The estimate for 2009 through 2018 was below 20% due to the
+reductions in TACs relative to the maximum permissible ABC values and
+increases in the spawning biomass. The fishing mortality has fluctuated
+since 2010-2015 but, unlike last year's upward trend, the improved
+spawning biomass condition has held this rate tending toward lower
+levels. Age specific fishing mortality rates reflect these patterns and
+show some increases in the oldest ages from 2011--2013 but relatively
+stable (@fig-mod_F). 
+
+Estimated numbers-at-age are presented in @tbl-estn and
+estimated catch-at-age values are presented in \cref{tbl:estcatage}.
+Estimated summary biomass (age 3+), female spawning biomass, and age-1
+recruitment are given in (\cref{tbl:biomssbrec}).
+
+To evaluate past management and assessment performance it can be useful
+to examine estimated fishing mortality relative to reference values. For
+EBS pollock, we computed the reference fishing mortality from Tier 1
+(unadjusted) and recalculated the historical values for $F_{MSY}$ (since
+selectivity has changed over time). Since 1977 the current estimates of
+fishing mortality suggest that during the early period, harvest rates
+were above $F_{MSY}$ until about 1980. Since that time, the levels of
+fishing mortality have averaged about 35% of the $F_{MSY}$ level
+(@fig-mod_phase). Projections of spawning stock biomass given the
+`r thisyr+1` estimate of fishing mortality rate given catches equal to
+the `r thisyr` values shows some variability in the near-term but generally
+stable; albeit with considerable uncertainty due to uncertainty in
+recruitment (@fig-proj_ssb).
+
+### Recruitment
+
+Model estimates indicate that the 2008, 2012, 2013, and the 2018
+year classes are above average (@fig-mod_rec). The 2018 year class is
+nearly 4 times bigger than average with a CV of about 10%. The
+stock-recruitment curve as fit within the integrated model shows the
+variability of the estimated curve (@fig-mod_srr). Note that the 2022
+and 2023 year classes (as age 1 recruits in 2023 and 2024) were excluded
+from the stock-recruitment curve estimation as per convention and
+guidance from NPFMC. Separate from fitting the stock-recruit
+relationship within the model, examining the estimated
+recruits-per-spawning biomass shows variability over time but seems to
+lack trend and also is consistent with the Ricker stock- recruit
+relationship used within the model (@fig-mod_rs).
+
+Environmental factors affecting recruitment are considered important and
+contribute to the variability. Previous studies linked strong Bering Sea
+pollock recruitment to years with warm sea temperatures and northward
+transport of pollock eggs and larvae (@wespestad2000; @mueter2006).
+As part of the Bering-Aleutian Salmon International Survey
+(BASIS) project research has also been directed toward the relative
+density and quality (in terms of condition for survival) of
+young-of-year pollock. For example, @moss2009 found age-0
+pollock were very abundant and widely distributed to the north and east
+on the Bering Sea shelf during 2004 and 2005 (warm sea temperature; high
+water column stratification) indicating high northern transport of
+pollock eggs and larvae during those years. @mueter2011 found
+that warmer conditions tended to result in lower pollock recruitment in
+the EBS. This is consistent with the hypothesis that when sea
+temperatures on the eastern Bering Sea shelf are warm and the water
+column is highly stratified during summer, age-0 pollock appear to
+allocate more energy to growth than to lipid storage (presumably due to
+a higher metabolic rate), leading to low energy density prior to winter.
+This then may result in increased over-winter mortality (@swartzman2005,
+@winter2005). @ianelli2011) evaluated the consequences of current
+harvest policies in the face of warmer conditions with the link to
+potentially lower pollock recruitment and noted that the current
+management system is likely to face higher chances of ABCs below the
+historical average catches. Also, as part of the evaluation of
+stationarity given periods of "regimes", we revisited estimated mean
+recruitment during different periods previously identified as being
+unique (@fig-mod_regimes). This shows that given the revised estimate of
+the 2018 year class, the impact of the recent warm conditions suggest
+that the recent period (2000-present) is similar to the mean since 1977.

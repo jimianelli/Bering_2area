@@ -1,0 +1,168 @@
+# Executive summary
+
+This chapter covers the Eastern Bering Sea (EBS) region---the Aleutian
+Islands region (Chapter 1A) and the Bogoslof Island area (Chapter 1B)
+are presented separately.
+
+A multi-species stock assessment is provided separately. A list of this
+document's contents, including tables and figures is provided in
+@sec-contents.
+
+### Summary of changes in assessment inputs
+
+Relative to last year's BSAI SAFE report, the following substantive
+changes have been made in the EBS pollock stock assessment. This
+includes the `r thisyr` NMFS bottom-trawl survey (BTS) covering the EBS
+(but no new data from the NBS). As before, these data were treated with a spatio temporal model
+for index standardization. Note that while data from the  NBS were missing this
+year, the spatio-temporal model allows estimates based on adjacent observations. We note
+that this inflates the variance of this year's estimate.
+Age data from this survey effort were compiled
+and included (also with an extensive spatio-temporal model treatment).
+Preliminary estimates of the 2024 NMFS acoustic-trawl survey (ATS) age composition data
+was developed using the age-length key from the BTS survey.
+The BTS-chartered boats also collected acoustic data and the series was updated this year
+(AVO).
+
+#### Changes in the data
+
+1.  Observer data for catch-at-age and average weight-at-age from the
+    `r lastyr` fishery were finalized and included.
+
+2.  Total catch as reported by NMFS Alaska Regional office was updated
+    and included through `r thisyr`.
+
+3.  In summer `r thisyr`, the AFSC conducted the bottom trawl survey in
+    the EBS and extended into the NBS. A VAST model evaluation
+    (including the cold-pool extent) was used as the main index.
+
+4.  We updated estimates of weight-at-age data used to compute spawning
+    biomass as presented to the Plan Team and SSC in September/October
+    2023 (see @ianelli2023 for details) including estimates to `r thisyr`.
+
+5.  We added a 2024 estimate to the time series from the acoustic data
+    collected from the bottom trawl survey covering 2006-2024 (except
+    for 2020). This represents the updated "AVO" data (as presented in
+    @ianelli2023).
+
+6.  We added a 2024 estimated biomass and preliminary age-composition
+    from the 2024 ATS survey. The age-composition estimate was based on
+    the BTS age-length key data.
+
+### Changes in the assessment methods
+
+The assessment method was the same as presented in December of 2023
+(@ianelli2023a). Based on results shown in September 2024 (@ianellisept) some
+alternative consideration of Tier level is provided.
+
+## Summary of EBS pollock results
+
+Results from integrating the survey and fishery observer data indicate that 
+in 2022 the  stock reached about 92% of the all-time peak female spawning 
+biomass  estimated from 1987. The values for the recent years continue to remain
+above $B_{MSY}$ due to the strength of the 2018 year-class.
+
+The following tables are based on results from last year's selected model 
+("Model 23.0").  The first table has the ABC recommendation based on Tier 3 
+calculation as a proxy reduction from the maximum
+permissible under Tier 1. The second table repeats the result but is simply as a 
+reclassified Tier 3 table. We provide these as options to guide the SSC in their
+decisions. We also recall the work presented at their October 2024 meeting 
+which indicated the very high value of $F_{MSY}$ estimates when alternative (i.e., 
+less prior influence) assumptions about the stock-recruitment relationship were examined
+(@ianellisept).
+
+<!-- Note that the intro table static part is stored in doc/data/intro_table.dat and needs updating every year. -->
+
+#### Tier 1 version
+
+
+<!-- \begin{table}[H] -->
+\scalebox{0.95}{
+\centering
+\begin{tabular}{lrr|rr}
+  \hline
+       & \multicolumn{2}{c|}{As estimated or $\mathit{specified}$ } & \multicolumn{2}{c}{As estimated or $\mathit{recommended}$ }  \\
+       & \multicolumn{2}{c|}{$\mathit{last}$ year for:}  & \multicolumn{2}{c}{$\mathit{this}$ year for: }               \\
+        Quantity & `r thisyr`      &`r thisyr+1`   & `r thisyr+1`      &`r thisyr+2` \\ 
+  \hline
+  M            (natural mortality rate, ages 3+)    &   0.3 &   0.3 &   0.3 &   0.3 \\
+  Tier         &    1a  &   1a  &   `r M$tier1ab1 ` & `r M$tier1ab2 ` \\
+  Projected total (age  3+) biomass (t)     & `r M$it$a1[1]` t & `r M$it$a2[1]` t & `r  M$age3plus1s` t & `r  M$age3plus2s` t \\
+  Projected female  spawning  biomass (t)   & `r M$it$b1[1]` t & `r M$it$b2[1]` t & `r  M$ssb1s`  t & `r  M$ssb2s`  t \\  
+  $B_0$        & `r M$it$c1[1]` t & `r M$it$c2[1]` t & `r  M$b0s`,000  t & `r  M$b0s`,000  t \\          
+  $B_{msy}$    & `r M$it$d1[1]` t & `r M$it$d2[1]` t & `r  M$bmsys`,000  t & `r  M$bmsys`,000  t \\          
+  $F_{OFL}$    & `r M$it[1,8]` & `r M$it[2,8]` & `r  M$FOFL1s`  & `r  M$FOFL2s `  \\                  
+  $maxF_{ABC}$ & `r M$it[1,9]` & `r M$it[2,9]` & `r  M$FABC1s `  & `r  M$FABC2s `  \\                  
+  $F_{ABC}$    & `r M$it[1,10]`& `r M$it[2,10]`& `r  (M$fabc1)` & `r  (M$fabc2)` \\                  
+  $OFL$        & `r M$it$e1[1]` t & `r M$it$e2[1]` t & `r  M$ofl1s`  t & `r  M$ofl2s`  t \\          
+  $maxABC$     & `r M$it$f1[1]` t & `r M$it$f2[1]` t & `r  M$maxabc1s  ` t & `r  M$maxabc2s  ` t \\      
+  $ABC$        & `r M$it$g1[1]` t & `r M$it$g2[1]` t & `r  M$abc1s ` t & `r  M$abc2s`  t \\        
+  \hline
+  Status                                  & `r lastyr-1`  & `r lastyr`&         `r lastyr`             &    `r thisyr`          \\
+  \hline
+  Overfishing                             & No          &   n/a       & No                         &    n/a                 \\
+  Overfished                              & n/a         &   No        & n/a                        &    No                  \\
+  Approaching overfished                  & n/a         &   No        & n/a                        &    No                  \\
+  \hline
+\end{tabular}
+}
+
+
+
+#### Tier 3 version
+
+<!-- \begin{table}[H] -->
+\scalebox{0.95}{
+\centering
+\begin{tabular}{lrr|rr}
+  \hline
+       & \multicolumn{2}{c|}{As estimated or $\mathit{specified}$ } & \multicolumn{2}{c}{As estimated or $\mathit{recommended}$ }  \\
+       & \multicolumn{2}{c|}{$\mathit{last}$ year for:}  & \multicolumn{2}{c}{$\mathit{this}$ year for: }               \\
+        Quantity & `r thisyr`      &`r thisyr+1`   & `r thisyr+1`      &`r thisyr+2` \\ 
+  \hline
+  M            (natural mortality rate, ages 3+)    &   0.3 &   0.3 &   0.3 &   0.3 \\
+  Tier         &    1a  &   1a  &   `r M$tier3ab1 ` & `r M$tier3ab2 ` \\
+  Projected total (age  3+) biomass (t)     & `r M$it$a1[1]` t & `r M$it$a2[1]` t & `r  M$age3plus1s` t & `r  M$age3plus2s` t \\
+  Projected female  spawning  biomass (t)   & `r M$it$b1[1]` t & `r M$it$b2[1]` t & `r  M$ssb1s`  t & `r  M$ssb2s`  t \\  
+  $B_0(B_{100\%})$        & `r M$it$c1[1]` t & `r M$it$c2[1]` t & `r  M$b100s`,000  t & `r  M$b100s`,000  t \\          
+  $B_{msy}(B_{35\%})$    & `r M$it$d1[1]` t & `r M$it$d2[1]` t & `r  M$b35s`,000  t & `r  M$b35s`,000  t \\          
+  $F_{OFL}$    & `r M$it[1,8]` & `r M$it[2,8]` & `r  round(M$Tier3_FOFL1,3)`  & `r  round(M$Tier3_FOFL2,3) `  \\                  
+  $maxF_{   ABC}$ & `r M$it[1,9]` & `r M$it[2,9]` & `r  round(M$Tier3_FABC1,3) `  & `r  round(M$Tier3_FABC2,3) `  \\                  
+  $F_{ABC}$    & `r M$it[1,10]`& `r M$it[2,10]`& `r  round(M$Tier3_FABC1,3)` & `r  round(M$Tier3_FABC2,3)` \\                  
+  $OFL$        & `r M$it$e1[1]` t & `r M$it$e2[1]` t & `r  M$Tier3_OFL1s`  t & `r  M$Tier3_OFL2s`  t \\          
+  $maxABC$     & `r M$it$f1[1]` t & `r M$it$f2[1]` t & `r  M$Tier3_ABC1s  ` t & `r  M$Tier3_ABC2s  ` t \\      
+  $ABC$        & `r M$it$g1[1]` t & `r M$it$g2[1]` t & `r  M$abc1s ` t & `r  M$abc2s`  t \\        
+  \hline
+  Status                                  & `r lastyr-1`  & `r lastyr`&         `r lastyr`             &    `r thisyr`          \\
+  \hline
+  Overfishing                             & No          &   n/a       & No                         &    n/a                 \\
+  Overfished                              & n/a         &   No        & n/a                        &    No                  \\
+  Approaching overfished                  & n/a         &   No        & n/a                        &    No                  \\
+  \hline
+\end{tabular}
+}
+
+<!-- \end{table} -->
+
+## Response to SSC and Plan Team comments
+
+Please see the [Sept. 2024 document]( https://www.npfmc.org/library/safe-reports/2024/EBSpollock_sept.pdf#page=5)
+<!-- https://afsc-assessments.github.io/ebs_pollock_safe/doc/sept.html#responses-to-ssc-and-plan-team-comments -->
+for a more comprhensive response to the SSC and Plan Team comments.
+
+-   The SSC recommends that Tier 1, 2 and 3 harvest recommendations be presented in
+     December, The SSC welcomes other recommendations for consideration that could
+     result in a more stable approach. Since the author and BSAI GPT did not
+     recommend any specific model changes, the SSC expects any new analyses for the
+     final assessment to be focused on justifications for tier designation.
+     
+    -  *As with past assessments, we include the Tier 1, 2 and 3 harvest 
+      recommendations in this assessment.*
+
+-   the SSC requests that the author document the method used for determining
+    the selectivity in the forward projections, and that an objective method be 
+    applied each year rather than an ad hoc choice of selectivity based on a previous year.
+    
+    -  *As with past assessments, we document how we chose a selectivity to assume for 
+       projection purposes and provide more rationale and objectives in making this choice (see @sec-selex).*

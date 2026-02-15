@@ -1,0 +1,52 @@
+# Data gaps and research priorities
+
+We note that in early 2025, the AFSC has applied for a review of the EBS 
+pollock assessment by the "Center for Independent Experts" @cie. 
+
+The available data for EBS pollock are extensive yet many processes
+behind the observed patterns continue to be poorly understood. The
+recent patterns of abundance observed in the northern Bering Sea provide
+an example. As such, we recommend the following research priorities:
+
+-   Support developing a team of analysts to evaluate all aspects of the
+    current model against alternatives (e.g., Rceattle, WHAM, Stock
+    Synthesis, etc.). *This work has progressed and presently,
+    developments on the Gulf of Alaska assessment adopting WHAM appears
+    promising.*
+
+-   Continue to investigate using spatial processes for estimation
+    purposes (e.g., combining acoustic and bottom trawl survey data).
+    The application of the geostatistical methods seems like a
+    reasonable approach to statistically model disparate data sources
+    for generating better abundance indices. Also, examine the potential
+    to use pelagic samples from the BASIS survey to inform recruitment
+    and subsequent spatial patterns. *Work on developing data from the
+    BASIS survey to inform recruitment has not been pursued. The work to
+    refine the AVO data has helped with information used in this
+    assessment.*
+
+-   Develop methods to use spatio-temporal models to estimate
+    composition information (specifically, weight-at-age in the survey).
+    *Two papers, (@indivero2023) and (@cheng2023) have been published
+    targeting this type of activity. The former is presently used in
+    this assessment while the latter has yet to be applied.*
+
+-   Study the relationship between climate and recruitment and trophic
+    interactions of pollock within the ecosystem. This would be useful
+    for improving ways to evaluate the current and alternative fishery
+    management systems. In particular, a careful re-evaluation of the
+    current FMP harvest control rule should be undertaken. *As part of
+    the ACLIM program, progress is being made. However, a full
+    evaluation of the FMP control rules is pending.*
+
+-   Apply new technologies (e.g., bottom-moored echosounders) to
+    evaluate pollock movement between regions and supplement this work
+    with analytical approaches. *The data have been processed completely
+    and a manuscript is being submitted. Next steps is to use this
+    information to develop scenarios for flux over the maritime boundary
+    and evaluate relative fishing effort impacts on either side.*
+
+-   Expand genetic sample collections for pollock (and process available
+    samples) and apply high resolution genetic tools for stock structure
+    analyses. *Additional analyses have been completed and are expected
+    to lead to a publication in 2024.*

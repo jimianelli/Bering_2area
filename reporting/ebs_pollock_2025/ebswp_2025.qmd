@@ -1,0 +1,285 @@
+---
+title: "Assessment of walleye pollock in the eastern Bering Sea"
+subtitle: "Draft for 2025"
+params:
+  data_path: "data/ebs_pollock.rds"
+  results_dir: "analysis/outputs"
+  scenario: "constant"
+  assessment_year: 2025
+---
+
+```{r setup}
+#| include: false
+root_dir <- normalizePath(file.path(dirname(knitr::current_input()), "..", ".."), mustWork = FALSE)
+knitr::opts_knit$set(root.dir = root_dir)
+
+data_path <- params$data_path
+results_dir <- params$results_dir
+scenario <- params$scenario
+
+models_path <- file.path(results_dir, "all_models.rds")
+
+data <- if (file.exists(data_path)) readRDS(data_path) else NULL
+models <- if (file.exists(models_path)) readRDS(models_path) else NULL
+model <- if (!is.null(models) && scenario %in% names(models)) models[[scenario]] else NULL
+
+assessment_year <- params$assessment_year
+if (!is.null(data)) {
+  thisyr <- max(data$years)
+} else {
+  thisyr <- assessment_year
+}
+lastyr <- thisyr - 1
+nextyr <- thisyr + 1
+
+legacy_root <- Sys.getenv("EBS_POLLOCK_SAFE", unset = "")
+if (!nzchar(legacy_root)) {
+  # Prefer local EBS_pollock clone if present, then legacy ebs_pollock_safe path
+  candidates <- c(
+    file.path(root_dir, "EBS_pollock"),
+    file.path(root_dir, "..", "EBS_pollock"),
+    file.path(root_dir, "ebs_pollock_safe"),
+    file.path(root_dir, "..", "ebs_pollock_safe")
+  )
+  hit <- candidates[dir.exists(candidates)][1]
+  legacy_root <- if (!is.na(hit)) normalizePath(hit, mustWork = FALSE) else normalizePath(candidates[1], mustWork = FALSE)
+}
+legacy_doc_dir <- file.path(legacy_root, "doc", "data")
+legacy_fig_dir <- file.path(legacy_root, "doc", "figs")
+legacy_runs <- file.path(legacy_root, assessment_year - 1, "runs")
+if (!dir.exists(legacy_runs)) {
+  # Fallback for repos that keep runs at top-level
+  legacy_runs <- file.path(legacy_root, "runs")
+}
+
+if (!dir.exists(legacy_runs)) {
+  stop("Legacy results not found at ", legacy_runs, ". Set EBS_POLLOCK_SAFE or update assessment_year.")
+}
+if (!requireNamespace("ebswp", quietly = TRUE)) {
+  stop("Package 'ebswp' is required for legacy results but is not installed.")
+}
+
+library(ebswp)
+library(dplyr)
+library(tidyr)
+library(readr)
+
+# Note: include models with available pm.par files.
+# Prefer historical naming (lastyr, m23), else auto-detect two available run dirs.
+preferred_dirs <- c("lastyr", "m23")
+available_dirs <- basename(dirname(list.files(legacy_runs, pattern = "pm\\.par$", recursive = TRUE, full.names = TRUE)))
+available_dirs <- unique(available_dirs)
+
+if (all(preferred_dirs %in% available_dirs)) {
+  mod_dir <- preferred_dirs
+  mod_names <- c("Last year", "Model 23")
+} else {
+  mod_dir <- head(available_dirs, 2)
+  if (length(mod_dir) < 1) {
+    stop("No model directories with pm.par found under ", legacy_runs)
+  }
+  if (length(mod_dir) == 1) {
+    mod_dir <- c(mod_dir, mod_dir)
+  }
+  mod_names <- paste("Model", mod_dir)
+}
+
+# ebswp package relies on these global variables
+dec_tab_ord <- 1:8
+
+# Work around ebswp::get_results relying on non-argument globals.
+get_results <- ebswp::get_results
+environment(get_results) <- environment()
+
+old_wd <- getwd()
+setwd(legacy_root)
+on.exit(setwd(old_wd), add = TRUE)
+
+modlst <- get_results(mod_names. = mod_names, rundir = legacy_runs, moddir = mod_dir)
+thismod <- 2
+if (length(modlst) < thismod) {
+  stop("Legacy results did not include model index ", thismod, ".")
+}
+M <- modlst[[thismod]]
+
+if (!exists("tab_fit")) {
+  tab_fit_path <- file.path(legacy_root, "tools", "arc", "tab-fit.R")
+  if (file.exists(tab_fit_path)) {
+    source(tab_fit_path)
+  }
+}
+
+if (!is.null(M$Yr)) {
+  thisyr <- max(M$Yr, na.rm = TRUE)
+  lastyr <- thisyr - 1
+  nextyr <- thisyr + 1
+}
+
+fig_cap_path <- file.path(legacy_doc_dir, "fig_captions.csv")
+tab_cap_path <- file.path(legacy_doc_dir, "table_captions.csv")
+
+if (file.exists(fig_cap_path)) {
+  fc <- readr::read_csv(fig_cap_path, show_col_types = FALSE)
+  figcap <- fc$cap
+  figlab <- fc$label
+  fnum <- fc$no
+} else {
+  warning("fig_captions.csv not found in ", legacy_doc_dir, "; using fallback captions.")
+  figcap <- character()
+  figlab <- character()
+  fnum <- integer()
+}
+
+reffig <- function(i) {
+  if (length(figlab) > 0 && any(fnum == i)) {
+    cat(paste0("\\\\ref{fig:", figlab[fnum == i][1], "}"))
+  } else {
+    cat(paste0("Figure ", i))
+  }
+}
+
+printfig <- function(tmp, i) {
+  fig_path <- file.path(legacy_fig_dir, tmp)
+  cap <- if (length(figcap) > 0 && any(fnum == i)) figcap[fnum == i][1] else paste("Figure", i)
+  lab <- if (length(figlab) > 0 && any(fnum == i)) figlab[fnum == i][1] else paste0("fig", i)
+  cat(paste0("\n![", cap, "](", fig_path, "){#fig-", lab, "}\n"))
+}
+
+if (file.exists(tab_cap_path)) {
+  tc <- readr::read_csv(tab_cap_path, show_col_types = FALSE)
+  tablab <- tc$label
+  tabcap <- paste0("\\label{tab:", tablab, "}", tc$cap)
+} else {
+  warning("table_captions.csv not found in ", legacy_doc_dir, "; using fallback table labels.")
+  tablab <- character()
+  tabcap <- character()
+}
+
+reftab <- function(i) {
+  if (length(tablab) >= i) {
+    cat(paste0("@tbl-", tablab[i]))
+  } else {
+    cat(paste0("Table ", i))
+  }
+}
+
+printtab <- function(tmp, i) {
+  if (length(tablab) >= i && length(tabcap) >= i) {
+    tab <- xtable(tmp, digits = 0, auto = TRUE, caption = tabcap[i], label = paste0("tbl:", tablab[i]))
+  } else {
+    tab <- xtable(tmp, digits = 0, auto = TRUE, caption = paste("Table", i), label = paste0("tbl:tab", i))
+  }
+  print(tab, caption.placement = "top", include.rownames = FALSE, sanitize.text.function = function(x) {
+    x
+  })
+}
+
+mohn_path <- file.path(legacy_doc_dir, "mohnrho.csv")
+if (file.exists(mohn_path)) {
+  rhodf <- read.csv(mohn_path, header = TRUE)
+  rhoMohn10 <- rhodf[11, 2]
+  rhoMohn20 <- rhodf[20, 2]
+} else {
+  rhoMohn10 <- NA_real_
+  rhoMohn20 <- NA_real_
+}
+
+.MODELDIR <- file.path(legacy_runs, mod_dir, "")
+
+tier3_path <- file.path(legacy_root, "R", "print_Tier3_tables.R")
+if (file.exists(tier3_path)) {
+  source(tier3_path)
+}
+if (!exists("print_Tier3_tbl") && exists("print_Tier3_tables")) {
+  print_Tier3_tbl <- function(mod_number, run = FALSE) {
+    print_Tier3_tables(mod_number, run = run)
+  }
+}
+
+library(ggplot2)
+library(gt)
+library(magrittr)
+library(readr)
+library(xtable)
+
+read_csv_safe_base <- function(path, ...) {
+  if (file.exists(path)) {
+    read.csv(path, ...)
+  } else {
+    warning("Missing file: ", path)
+    data.frame(Year = thisyr, Value = 0)
+  }
+}
+
+noaa_colors <- c(
+  navy = "#003087",
+  blue = "#0072CE",
+  light_blue = "#CFE8F3",
+  teal = "#008EAA",
+  orange = "#F2A900",
+  gray = "#4A4A4A"
+)
+
+noaa_theme <- function(base_size = 12, base_family = "") {
+  ggplot2::theme_bw(base_size = base_size, base_family = base_family) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major.x = ggplot2::element_blank(),
+      strip.background = ggplot2::element_rect(fill = noaa_colors["blue"], color = NA),
+      strip.text = ggplot2::element_text(color = "white"),
+      plot.title = ggplot2::element_text(face = "bold", color = noaa_colors["navy"]),
+      plot.subtitle = ggplot2::element_text(color = noaa_colors["gray"]),
+      axis.title = ggplot2::element_text(color = noaa_colors["navy"]),
+      axis.text = ggplot2::element_text(color = noaa_colors["gray"])
+    )
+}
+
+ggplot2::theme_set(noaa_theme())
+
+noaa_gt_theme <- function(gt_tbl) {
+  gt_tbl %>%
+    gt::tab_options(
+      table.font.size = gt::px(12),
+      heading.background.color = noaa_colors["blue"],
+      heading.title.font.size = gt::px(14),
+      heading.title.font.weight = "bold",
+      heading.title.font.color = "white",
+      heading.subtitle.font.color = "white",
+      column_labels.background.color = noaa_colors["light_blue"],
+      column_labels.font.weight = "bold",
+      table.border.top.color = noaa_colors["navy"],
+      table.border.bottom.color = noaa_colors["navy"],
+      table_body.border.bottom.color = noaa_colors["light_blue"],
+      row_group.border.top.color = noaa_colors["light_blue"]
+    ) %>%
+    gt::tab_style(
+      style = gt::cell_text(color = noaa_colors["gray"]),
+      locations = gt::cells_body()
+    ) %>%
+    gt::tab_style(
+      style = gt::cell_text(color = noaa_colors["navy"], weight = "bold"),
+      locations = gt::cells_column_labels()
+    )
+}
+
+gt_noaa <- function(data, ...) {
+  gt::gt(data, ...) %>%
+    noaa_gt_theme()
+}
+```
+
+{{< include sections/00_preface.qmd >}}
+{{< include sections/00_executive_summary.qmd >}}
+{{< include sections/01_introduction.qmd >}}
+{{< include sections/02_fishery.qmd >}}
+{{< include sections/03_data.qmd >}}
+{{< include sections/04_analytic_approach.qmd >}}
+{{< include sections/05_results.qmd >}}
+{{< include sections/06_harvest_recommendations.qmd >}}
+{{< include sections/07_ecosystem.qmd >}}
+{{< include sections/08_data_gaps.qmd >}}
+{{< include sections/09_acknowledgments.qmd >}}
+{{< include sections/10_references.qmd >}}
+{{< include sections/11_tables.qmd >}}
+{{< include sections/12_figures.qmd >}}
+{{< include sections/13_contents.qmd >}}

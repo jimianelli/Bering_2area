@@ -1,0 +1,400 @@
+# Data
+
+The table below lists the data and periods covered for this assessment.
+
+\begin{table}[ht]
+\centering
+\label{tbl:dataextent}
+\begin{tabular}{p{1.5in}p{1.8in}p{2.8in}}
+\hline
+ Source & Type & Years \\
+\hline
+ Fishery & Catch biomass & 1964--`r thisyr` \\
+ Fishery & Catch age composition & 1964--`r lastyr` \\
+ Fishery & Japanese trawl CPUE & 1965--1976 \\
+ EBS bottom trawl & Area-swept biomass and age-specific proportions & 1982--2019, 2021-`r thisyr ` \\ 
+ Acoustic trawl survey & Biomass index and age-specific
+ proportions & 1994, 1996, 1997, 1999, 2000, 2002, 2004, 2006--2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024 \\
+ Acoustic vessels of opportunity (AVO) & Biomass index & 2006--2019, 2021-`r thisyr` \\
+\hline
+\end{tabular}
+\end{table}
+
+## SPoRC data summary (draft)
+
+This table summarizes the SPoRC conditioning inputs derived from the ADMB data file. Treat it as a draft crosswalk until the full data pipeline is migrated.
+
+```{r}
+if (!is.null(data)) {
+  summary_tbl <- data.frame(
+    start_year = min(data$years),
+    end_year = max(data$years),
+    n_years = length(data$years),
+    n_ages = length(data$ages)
+  )
+  summary_tbl %>%
+    gt_noaa() %>%
+    gt::tab_header(title = "SPoRC conditioning summary") %>%
+    gt::cols_label(
+      start_year = "Start year",
+      end_year = "End year",
+      n_years = "N years",
+      n_ages = "N ages"
+    ) %>%
+    gt::fmt_number(columns = gt::everything(), decimals = 0)
+} else {
+  cat("Data not found at ", data_path, ". Run data-raw/build_ebs_pollock_data.R.\n", sep = "")
+}
+```
+
+*Note the 2020 acoustic survey data were based on unmanned surface vessel
+(USV) transects and age-specific proportions were unavailable in this
+year*
+
+## Fishery
+
+### Catch
+
+Biological sampling by scientifically trained observers form the basis
+of a major data component of this assessment (as evaluated in Barbeaux
+et al. 2005). The catch-at-age composition was estimated using the
+methods described by @kimura1989 and modified by @dorn1992.
+Length-stratified age data are used to construct age-length keys for
+each stratum and sex. These keys are then applied to randomly sampled
+catch length frequency data. The stratum-specific age composition
+estimates are then weighted by the catch biomass within each stratum to
+arrive at an overall age composition for each year. Data were collected
+through shore-side sampling and at-sea observers (@barbeaux2005). The
+three strata for the EBS were: i) January--June (all areas, but mainly
+east of 170$^\circ$W); ii) INPFC area 51 (east of 170$^\circ$W) from
+July--December; and iii) INPFC area 52 (west of 170$^\circ$W) from
+July--December. This method was used to derive the age compositions from
+1991--`r lastyr` (the period for which all the necessary information is
+readily available). Prior to 1991, we used the same catch-at-age
+composition estimates as presented in @wespestad1996.
+
+The catch-at-age estimation method uses a two-stage bootstrap
+re-sampling of the data. Observed tows were first selected with
+replacement, followed by re- sampling actual lengths and age specimens
+given that set of tows. This method allows an objective way to specify
+the starting values for the input sample size for fitting fishery age
+composition data within the assessment model. In addition, estimates of
+stratum-specific fishery mean weights-at-age (and variances) are
+provided which are useful for evaluating general patterns in growth and
+growth variability. For example, @ianelli2007 showed that seasonal
+aspects of pollock condition factor could affect estimates of mean
+weight-at-age. They showed that within a year, the condition factor for
+pollock varies by more than 15%, with the heaviest pollock caught late
+in the year from October-December (although most fishing occurs during
+other times of the year) and the thinnest fish at length tending to
+occur in late winter. They also showed that spatial patterns in the
+fishery affect mean weights, particularly when the fishery is shifted
+more towards the northwest where pollock tend to be smaller at age.
+@gruss2021 showed cold-pool-extent impacts on the spatial map of summer
+condition and relating environmental conditions to fish condition
+continues to be an active area of research.
+
+In 2011 the winter fishery catch consisted primarily of age 5 pollock
+(the 2006 year class) and later in that year age 3 pollock (the 2008
+year class) were present. In 2012--2016 the 2008 year class was
+prominent in the catches with 2015 showing the first signs of the 2012
+year-class as three year-olds in the catch (@fig-catage;
+\cref{tbl:fshage}). However, by 2017 the 2013 year-class began to be
+also evident and surpassed the 2012 year-class in dominance and persist
+through to 2021. The unusual pattern of switching adjacent year-classes
+was examined in 2021 to see if there was a pattern of spatial
+differences. There was a distinct spatial distribution of the different
+year-classes.
+As noted previously, in 2020, an unusual presence of age-2
+pollock appeared in the catch, along with some from the 2014 year-class
+while the 2012 year-class was a smaller part of the catch (@fig-catage).
+For the period 2021 through 2023 the predominance of the 2018
+year-class has persisted. We note that the center of
+locations of the 2018 year-class, as plotted based on the locales of
+samples from that cohort, appears to be more oriented to the south east
+(by age) when compared to another abundant year-class (the 2008;
+@fig-fsh_cohort_locales).
+
+The sampling effort for age determinations, weight-length measurements,
+and length frequencies is shown in \cref{tbl:fshmeas},
+\cref{tbl:lwmeas}, and \cref{tbl:fshn}. Sampling for pollock lengths and
+ages by area has been shown to be relatively proportional to catches.
+The precision of total pollock catch biomass is considered high with
+estimated CVs to be on the order of 1% (@miller2005).
+
+Scientific research catches are reported to fulfill requirements of the
+Magnuson-Stevens Fisheries Conservation and Management Act. The annual
+estimated research catches (1963--2022) from NMFS surveys in the Bering
+Sea and Aleutian Islands Region are given in (\cref{tbl:rescatch}).
+Since these values represent extremely small fractions of the total
+removals (about 0.02%) they are ignored for assessment purposes.
+
+## Surveys
+
+### Bottom trawl survey (BTS)
+
+Trawl surveys have been conducted annually by the AFSC to assess the
+abundance of crab and groundfish in the Eastern Bering Sea since 1979
+and since 1982 using standardized gear and methods. For pollock, this
+survey has been instrumental in providing an abundance index and
+information on the population age structure. This survey is complemented
+by the acoustic trawl (AT) surveys that sample mid-water components of
+the pollock stock. Between 1991 and 2024 the BTS biomass estimates
+ranged from 2.28 to 8.39 million t (\cref{tbl:btsbiom}) for the
+design-based estimates). The values used for the assessment (VAST index,
+see @sec-vast for details) are shown in @fig-bts_biom. In the mid-1980s
+and early 1990s several years resulted in above-average biomass
+estimates. The stock appeared to be at lower levels during 1996--1999
+then increased moderately until about 2003 and since then has averaged
+just over 4 million t (from the standard EBS region using design-based
+estimators).
+
+These surveys also provide consistent measurements of environmental
+conditions, such as the sea surface and bottom temperatures. Large-scale
+zoogeographic shifts in the EBS shelf documented during a warming trend
+in the early 2000s were attributed to temperature changes (e.g.,
+@mueter2008). However, after the period of relatively warm conditions
+ended in 2005, the next eight years were mainly below average,
+indicating that the zoogeographic responses may be less
+temperature-dependent than they initially appeared (@kotwicki2013).
+Bottom temperatures increased in 2011 to about average from the low
+value in 2010 but declined again in 2012--2013. In the period
+2014--2016, bottom temperatures increased and reached a new high in
+2016. In 2018 bottom temperatures were nearly as warm (after 2017 was
+slightly above average) but was highly unusual due to the complete lack
+of "cold pool" (i.e., a defined area where water near bottom was less
+than zero degrees.  In 2019, the mean bottom temperature was the warmest
+during the period the survey has occurred (since 1982; @fig-bts_temp, @rohan2022).
+For the period 2022-2024, the bottom temperatures have been near average.
+
+
+The AFSC has expanded the area covered by the bottom trawl survey over time. 
+In 1987 the "standard survey area" comprising 6 main strata was increased 
+farther to the northwest and covered in all subsequent years. These two 
+northern strata have varied in estimated pollock abundance. In 2024 about 0.9% 
+of the pollock biomass was found in these strata compared to a long term 
+average of 5% (\cref{tbl:btsbiom}). Importantly, this region is contiguous with 
+the Russian border and the NBS region, and research of the extent stock shifts
+between regions continues (e.g., @oleary2021, @levine2024).
+
+The 2024 survey estimate is about 1.66 times higher than the mean since 1982.
+The 2024 pollock  density by station increased relative to 2023, with the largest increases 
+along the shelfbreak (@fig-bts_3d). The VAST model provides density-weighted 
+population shifts in distribution. This can be expressed in north-south and 
+east-west trends over time. A representation of such center of gravity 
+estimates indicate that the stock has moved steadily north since the mid 2000s, 
+but shifted south in 2022 and is slightly farther south in 2024, after a 
+northward shift in 2023. The stock center of gravity also moved east from 2010 
+to about 2017, then shifted west. The 2024 estimate is farther west than in 
+2023 (@fig-cog).
+
+The BTS abundance-at-age estimates show variability in year-class
+strengths with substantial consistency over time (@fig-bts_age). The
+abundance of the 2018 year-class decreased from 2022 to 
+2023, but increased again in 2024 and represents the most abundant year class. 
+The abundance of age-1 pollock in 2024 appears to be slightly above average and
+is the highest since 2019.
+
+Pollock above 40 cm in length generally appear to be fully selected and
+in some years, many 1-year olds occur on or near the bottom (with modal
+lengths around 10--19 cm). Generally speaking, age 2 or 3 pollock
+(lengths around 20--29 cm and 30--39 cm, respectively) are relatively
+rare in this survey because they tend to be more pelagic as juveniles.
+Compared to recent years, pollock lengthed around 20--25 and 40--45 cm were 
+more abundant in 2024. The size compositions were consistent with the age data
+(@fig-bts_lenfreq).
+
+Observed fluctuations in survey estimates may be attributed to a variety
+of sources including unaccounted-for variability in natural mortality,
+survey catchability, and horizontal migrations and vertical
+availability (@monnahan2021; @oleary2022). As an example, some strong
+year classes appear in the surveys over several ages (e.g., the 1989
+year class) while others appear only at older ages (e.g., the 1992 and
+2008 year class). Sometimes, initially strong year classes appear to
+wane in successive assessments (e.g., the 1996 year class estimate (at
+age 1) dropped from 43 billion fish in 2003 to 32 billion in 2007
+(@ianelli2007)). Retrospective analyses (e.g., @parma1993) have also
+highlighted these patterns, as presented in Ianelli et al. (2006, 2011).
+@kotwicki2013 also found that the catchability of either the BTS or AT
+survey for pollock is variable in space and time because it depends on
+environmental variables, and is density-dependent in the case of the BTS
+survey.
+
+The 2024 survey age compositions were developed from age-structures
+collected during the survey (June-August) and processed at the AFSC labs
+within a few weeks after the survey was completed. The level of sampling
+for lengths and ages in the BTS is shown in \cref{tbl:btsn}. The
+estimated numbers-at- age from the BTS for strata 1--9 (except for
+1982--84 and 1986, when only strata 6 were surveyed) are presented in
+\cref{tbl:btsage} (based on the method in @kotwicki2014 and then using
+VAST--see @sec-vast for those details). Compared to the previous
+design-based age composition estimates, those derived from the
+spatio-temporal model were generally very similar (see @ianelli2023). 
+
+In the previous assessments, the BTS mean body mass-at-ages was computed
+based on the sex-specific mean length-at-age in each year and converted
+to weight using sex-specific length-weight parameters that were
+estimated from data prior to 1999. In reconsidering this approach, data
+on weight-at-age from intervening years have become available and some
+new methods applied including those corrected by spatio-temporal
+modeling (see @indivero2023 for details). This work was adopted in 2022 and values used
+are shown in \cref{tbl:wtbts}. The time series of BTS survey indices is
+shown in \cref{tbl:btsabund}.
+
+The NBS survey area was sampled in 2010, 2017, 2018 (limited to 49
+stations), 2019, and 2021-2023. Given that the pollock abundance was
+quite high in 2017 and 2018, a method for incorporating this information
+as part of the standard survey was desired. One approach for
+constructing a full time series that includes the NBS area is to use
+observed spatial and temporal correlations. We used the
+vector-autoregressive spatial temporal (VAST) model of @thorson2018b
+together with the density-dependent corrected CPUE values from each
+station (including stations where pollock were absent;
+\cref{tbl:btsabund}). Please refer to the @sec-vast for further details
+on the implementation. The appendix also includes results that indicate
+the VAST model diagnostics are reasonable and provide consistent
+interpretations relative to the observations. Notably, results indicate
+increased uncertainty in years and areas when stations were missing. As
+noted in past assessments, application of this index within the stock
+assessment model required accounting for the time-series covariance
+estimate.
+
+To date, given other commitments, work on comparing the age-and-growth
+from NBS samples has stalled. We hope to evaluate these data when they
+become available in the near future to look at maturity and growth
+conditions from this region.
+
+
+### Acoustic trawl surveys
+
+Acoustic trawl surveys are typically conducted every other year and are
+designed to estimate the off-bottom component of the pollock stock
+(compared to the BTS which are conducted annually and provide an
+abundance index of the near-bottom pollock).  The number
+of trawl hauls, lengths, and ages sampled from the AT survey are
+presented in \cref{tbl:atsn}. Estimated pollock biomass
+for the EBS shelf has averaged 3.2 million t since the time-series was
+revised to include the water column to 0.5 m (previously the estimates
+were from 3 m off bottom to the surface) starting in 1994
+(\cref{tbl:btsabund}). The early 2000s (a relatively ‘warm’ period) were
+characterized by low pollock recruitment, which was subsequently
+reflected in lower pollock biomass estimates between 2006 and 2012 (a
+‘cold’ period; @honkalehto2015). In 2014 and 2016 (another ‘warm’
+period) with the growth of the strong 2012 year class, AT biomass
+estimates increased to over 4 million t (\cref{tbl:atsbiom}).
+These surveys have also provided insight
+on the relative abundance of pollock in areas considered critical to
+Steller sea lions (the “SCA”; \cref{tbl:atsbiom}).
+
+The 2024 AT survey was conducted over the EBS shelf between \~60 m depth
+and the shelf break during Leg 1 (11-24 June) and Leg 2 (30th June
+through the 19th of July). Survey transects were spaced at 40 nmi
+(rather than the normal 20 nmi) with fewer sea days available due to
+limited funding (usually we have 9 weeks, in 2024 we were initially
+allotted 6). Survey timing was similar to the survey timing in 2018 and
+2022, though survey duration was shorter in 2024. The 5-day delayed
+start to Leg 1 due to ship staffing issues, a 1-day delayed start to Leg
+2 due to flight delays, and an outbreak of COVID-19 onboard during Leg 2
+contributed to loss of sea days. After the survey area coverage was
+completed at 40 nmi transect resolution, there was sufficient time to
+add transects on the northwestern shelf where historically most
+juveniles have been observed. This resulted in transects at 20 nmi
+spacing between 172° W and the US-Russia maritime boundary. The area
+east of 170°W was surveyed from 11-22 June and west of 170°W was
+surveyed from the 23rd of June through July 17. The survey estimated densities
+by area are shown in @fig-ats_maps. 
+
+The survey estimate of pollock for 2024 was 11.4
+billion fish with a biomass of 2.87 million t (@fig-ats_data). This represents a 25%
+decrease in biomass from the 2022 estimate of 3.8 million t (with the 
+abundance estimate at 9.67 billion fish). The 2024 biomass estimate is
+10% below the survey mean of 3.2 million tons for all surveys from 1994-2022.
+Preliminary population age estimates from 2024 using the length
+compositions applied to the BTS age-length key (\cref{tbl:atsage},
+@fig-at_age).
+Six-year-old pollock (2018 year class) dominated the estimated
+population numbers and comprised 47% of the biomass. The 5-year-olds
+(2019 year class) represented 15% of the biomass estimate. The age-1+
+walleye pollock biomass in midwater was concentrated primarily between
+the 100 m contour and the shelf break, particularly north and west of
+Unimak Pass, and between Zhemchug Canyon and Pervenets Canyon. Presumed
+age 1 pollock (\<20 cm FL) were found both east of the Pribilofs, near
+Unimak Pass, which is unusual, and on the northwestern shelf, which is
+more common. The majority of the biomass in 2024 was presumed age-4+
+fish, with 40% of that biomass found east of 170° W, and 60% found west
+of 170° W.
+
+Relative estimation errors for the total biomass for the ATS time series
+were derived from a one-dimensional (1D) geostatistical method, which
+accounts for observed spatial structure for sampling along transects
+(@petitgas1993, @walline2007, @williamson1996) The 2024 relative
+estimation error for the core survey area was 0.056, slightly higher
+than the time series mean of 0.045, likely due to increased transect
+spacing. As in previous assessments, the other sources of error (e.g.,
+target strength, trawl selectivity) were accounted for by inflating the
+annual error estimates to have an overall average CV of 20% for
+application within the assessment model.
+
+## Other time series used in the assessment
+
+### Japanese fishery CPUE index
+
+An available time series relating the abundance of pollock during the
+period 1965--1976 was included. This series is based on Japanese fishery
+catch rates which used the same size class of trawl vessels as presented
+in @low1980. In lieu of an objective estimate, we applied a default
+coefficient of variation of 20% to these data.
+
+### Biomass index from Acoustic-Vessels-of-Opportunity (AVO)
+
+Acoustic backscatter data (Simrad ES60, 38 kHz) were collected aboard
+two fishing vessels chartered for the AFSC summer 2024 bottom trawl
+surveys (F/V Alaska Knight, F/V Northwest Explorer). We processed these
+Acoustic Vessels of Opportunity (AVO) data each year since 2006 to
+provide an index of age-1+ midwater pollock abundance. As with last
+year, we implemented a new subsampling methodology (@levine2019) to
+generate a more spatially extensive AVO index. In developing the new
+index, we analyzed a 10% systematic subsample of the BTS backscatter
+data throughout the typical ATS geographic footprint (@fig-avo). The new methods
+were applied to reanalyze years 2009, 2010, 2012, 2014-2019, and
+2021-2024 For the remaining 5 years of the time series, the original AVO
+index (@honkalehto2011, @stienessen2020) was rescaled to match the mean
+of the new AVO time series (@fig-avo). For 2024 the AVO data were
+processed (@lauffenburger2024) to provide an index of age-1+ midwater
+pollock abundance in each year. These pre-publication results are given
+below (noting that the final results are unlikely to change):
+
+1)  The 2024 AVO index of midwater pollock abundance on the EBS shelf
+    was 2.01 million t, which decreased 19% from 2023 and 31% from 2022.
+    Although not the lowest estimate in the time series, it is the
+    lowest estimate since 2012. This compares with the 2024 AFSC
+    biennial acoustic-trawl survey (ATS) conducted using NOAA Ship Oscar
+    Dyson decreased 25% from 2022 (@fig-avo, \cref{tbl:avo}.
+
+2)  The correlation between the AVO index and the AT survey biomass
+    remained the same (r\^2= 0.895, n= 9 surveys).
+
+3)  The distribution of pollock backscatter east and west of the
+    Pribilof Islands was average since 2009 (33%).
+
+4)  The strongest pollock backscatter during the AVO and AT surveys was
+    measured along the southern portion of the EBS shelf. The
+    center of gravity estimate for the 2024 AVO index was similar to
+    that of the AVO 2022 and 2023 estimates, whereas the center of
+    gravity estimate for the 2024 AT survey was shifted southeast
+    compared to the AT 2022 estimate, and more similar to the AVO
+    2022-2024 center of gravity estimates (@fig-cog_AVO_ATS). 
+
+Relative to the original index, the correlation between the AVO index
+and the AT survey biomass was higher (R^2^ = 0.9, compared to R^2^ = 0.6
+for the same seven ATS-BTS years from the original index).
+Note that the relative error is based on a variance estimation from (@petitgas1993), while the
+final magnitude of the error term was ascertained based on other model
+components via an iterative re-weighting process as noted in Ianelli
+(2023)). The densest spatial distribution of pollock backscatter was
+predominantly measured along the southern portion of the EBS shelf in
+the northwest half of the index area (@fig-data_avomap). The three grid
+cells (20 by 20 nautical mile grids used for annual bottom-trawl survey
+stations) having the strongest pollock backscatter were 2^o^ south of
+St. Matthew Island close to (58^o^N, 172^o^W) and attributed to dense
+midwater pollock aggregations.

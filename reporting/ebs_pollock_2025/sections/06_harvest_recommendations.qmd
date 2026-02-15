@@ -1,0 +1,609 @@
+# Harvest recommendations
+## Status summary
+
+The estimate of $B_{MSY}$ is `r M$bmsys` kt (with a CV of
+`r round(100*(M$bmsy.sd/M$bmsy),0)`%) which is
+`r if(M$bmsy<M$nextyrssb) {"less"}else{"more"}` than the projected
+`r nextyr` spawning biomass of `r M$nextyrssbs` kt;
+(\cref{tbl:ressumm}). For `r thisyr+1`, the estimates put the stock in
+Tier 1`r if(M$bmsy<M$curssb) {"a"}else{"b"}`. The corresponding maximum
+permissible ABC would thus be `r M$maxabc1s` t with a fishable biomass
+estimated at around `r M$ABC_biom1s` kt (\cref{tbl:tier1proj}). For the
+current year spawning biomass this corresponds to
+`r round(M$curssb/M$bmsy*100,0)`% of the $B_{MSY}$ level. A diagnostic
+(see @sec-model) on the impact of fishing shows that the `r thisyr`
+spawning stock size is about `r round(100*M$dynb0,0)`% of the predicted
+value had no fishing occurred since 1978 (\cref{tbl:ressumm}).
+
+The probability that the current stock size is below 20% of $B_{0}$ (a
+level important for additional management measures related to Steller
+sea lion recovery) is \<0.1% for `r thisyr+1` and `r nextyr+1`.
+
+In response to the SSC, we include
+results from projections based on Tier 2. We report the "standard" Tier
+2 ABC calculation using the point estimate (the mean of the posterior
+distribution) of $F_{MSY}$. Therefore, for `r nextyr` the Tier
+2`r if(M$bmsy<M$curssb) {"a"}else{"b"}` ABC would be `r M$Tier2_ABC1s`
+t. Since we have estimates of the harmonic mean (from Tier 1
+calculations) an alternative Tier 2 estimate using that in place of the
+arithmetic mean $F_{MSY}$ results in an ABC of `r M$Tier1.5_ABC1s` t.
+
+In summary, the criterion for Tier 1 depends on a reliable estimate of
+$F_{MSY}$ and the uncertainty (the PDF). Tier 2 also requires a reliable
+estimate of $F_{MSY}$ (without the PDF requirement). Given the seemingly
+reasonable posterior marginal density for $F_{MSY}$, it seems if Tier 1
+criterion is unmet, then so would the requirement for Tier 2. Given the priors
+assumed for the SRR, and the fact that the results are largely similar to 
+the Tier 3 proxy for $F_{MSY}$ (i.e., the $F_{SPR\%}$ at $F_{MSY}$ is close
+to $F_{35\%}$), **we recommend adopting Tier 3 for this stock until a more
+detailed management strategy evaluation can be pursued**.
+As noted below in the section on risk evaluations, there are reasons for
+increased concerns. However, these seem to be unrelated to overall stock
+productivity as relates to the SRR and estimates of $F_{MSY}$. 
+
+## Amendment 56 Reference Points
+
+Amendment 56 to the BSAI Groundfish Fishery Management Plan (FMP)
+defines overfishing level (OFL), the fishing mortality rate used to set
+OFL (FOFL), the maximum permissible ABC, and the fishing mortality rate
+used to set the maximum permissible ABC. The fishing mortality rate used
+to set ABC ($F_{ABC}$) may be less than this maximum permissible level,
+but not greater. Estimates of reference points related to maximum
+sustainable yield (MSY) are currently available. However, we present
+both reference points for pollock in the BSAI to retain the option for
+consideration of either Tier 1, 2, or Tier 3 values from the harvest
+control rules provided in Amendment 56. These Tiers require reference
+point estimates for biomass level determinations. Consistent with other
+groundfish stocks, the following values are based on recruitment
+estimates from post-1976 spawning events (recognizing the the 1978 year
+class is excluded from the MSY calculations but included in the SPR
+calculations):
+
+\begin{table}[ht]
+\begin{tabular}{lr}
+$B_{MSY}$    &= `r M$bmsys` kt female spawning biomass    \\
+$B_{0}$      &= `r M$b0s` kt female spawning biomass    \\
+$B_{100\%}$  &= `r M$b100s` kt female spawning biomass   \\
+$B_{40\%}$   &= `r M$b40s` kt female spawning biomass    \\
+$B_{35\%}$   &= `r M$b35s` kt female spawning biomass    \\
+\end{tabular}
+\end{table}
+
+## Specification of OFL and Maximum Permissible ABC
+
+Under Amendment 56 of the [BSAI Groundfish
+FMP](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&cad=rja&uact=8&ved=2ahUKEwjv3vTxvon0AhV1JTQIHYPrBbUQFnoECAMQAQ&url=https%3A%2F%2Fwww.npfmc.org%2Fwp-content%2FPDFdocuments%2Ffmp%2FBSAI%2FBSAIfmp.pdf&usg=AOvVaw0a9uMI-1r3Ylt4jQf1qImj),
+the SSC has historically qualified this stock as satisfying the Tier 1
+conditions. As such, the harmonic mean value of $F_{MSY}$ ---here computed as an
+exploitation rate---is applied to the fishable biomass for computing ABC
+levels. For details on the risk-averse properties of this approach see
+Thompson (1996). For a future year, the fishable biomass is defined as
+the sum over ages of predicted begin-year numbers multiplied by age
+specific fishery selectivity and estimated mean body mass-at-age. The
+uncertainty in the average weights-at-age projected for the fishery and
+"future selectivity" has been demonstrated to affect the buffer between
+ABC and OFL (computed as 1-ABC/OFL) for Tier 1 maximum permissible ABC
+(@ianelli2015). The uncertainty in future mean weights-at-age had
+a relatively large impact as did the selectivity estimation (see the
+section above on retrospective behavior and @fig-fmsy_sel).
+
+Since the `r nextyr` female spawning biomass is estimated to be
+`r M$bmsystatus` the $B_{MSY}$ level (`r M$bmsys` kt) and
+`r M$b40status` the $B_{40\%}$ value (`r M$b40s` kt) in `r nextyr` and
+if the `r thisyr` catch is as specified above, then the OFL and maximum
+permissible ABC values by the different Tier categorizations would be:
+
+```{r abctab13}
+#| output: asis
+#| echo: false
+df <- data.table::data.table(
+  Tier = c(
+    M$tier1ab1,
+    M$tier1ab2,
+    M$tier2ab1,
+    M$tier2ab2,
+    M$tier3ab1,
+    M$tier3ab2
+  ),
+  Year = c(
+    nextyr, nextyr + 1,
+    nextyr, nextyr + 1,
+    nextyr, nextyr + 1
+  ),
+  MaxABC = c(
+    M$maxabc1s,
+    M$maxabc2s,
+    formatC(
+      c(
+        M$Tier2_ABC1 * 1000, M$Tier2_ABC2 * 1000,
+        M$Tier3_ABC1 * 1000, M$Tier3_ABC2 * 1000
+      ),
+      digits = 0, format = "d", big.mark = ","
+    )
+  ),
+  OFL = c(
+    M$ofl1s,
+    M$ofl2s,
+    M$ofl1s,
+    M$ofl2s,
+    M$Tier3_OFL1s,
+    M$Tier3_OFL2s
+  )
+)
+tab <- xtable::xtable(df, digits = c(0, 0, 0, 0, 0), big.mark = ",", align = "ccrrr")
+print(tab, floating = FALSE, include.rownames = F, big.mark = ",", hline.after = c(-1, 0, 2, 4, nrow(tab)), comment = FALSE)
+```
+
+Note that the values presented for 2026 assumed a catch of 1,350,000 t
+in 2025.
+
+## Standard Harvest Scenarios and Projection Methodology
+
+A standard set of projections is required for each stock managed under
+Tiers 1, 2, or 3 of Amendment 56 to the FMP. This set of projections
+encompasses seven harvest scenarios designed to satisfy the requirements
+of Amendment 56, the National Environmental Policy Act, and the
+Magnuson-Stevens Fishery Conservation and Management Act (MSFCMA). While
+EBS pollock is generally considered to fall within Tier 1, the standard
+projection model requires knowledge of future uncertainty in $F_{MSY}$.
+Since this would require a number of additional assumptions that presume
+future knowledge about stock-recruit uncertainty, the projections in
+this subsection are based on Tier 3.
+
+For each scenario, the projections begin with the vector of `r thisyr`
+numbers at age estimated in the assessment. This vector is then
+projected forward to the beginning of `r nextyr` using the schedules of
+natural mortality and selectivity described in the assessment and the
+best available estimate of total (year-end) catch assumed for
+`r thisyr`. In each subsequent year, the fishing mortality rate is
+prescribed on the basis of the spawning biomass in that year and the
+respective harvest scenario. Annual recruits are simulated from an
+inverse Gaussian distribution whose parameters consist of maximum
+likelihood estimates determined from the estimated age-1 recruits.
+Spawning biomass is computed in each year based on the time of peak
+spawning and the maturity and weight schedules described in the
+assessment. Total catch is assumed to equal the catch associated with
+the respective harvest scenario in all years. This projection scheme is
+run 1,000 times to obtain distributions of possible future stock sizes
+and catches under alternative fishing mortality rate scenarios.
+
+Five of the seven standard scenarios support the alternative harvest
+strategies analyzed in the Alaska Groundfish Harvest Specifications
+Final Environmental Impact Statement. These five scenarios, which are
+designed to provide a range of harvest alternatives that are likely to
+bracket the final TAC for `r nextyr`, are as follows ("$maxFABC$" refers
+to the maximum permissible value of FABC under Amendment 56):
+
+\begin{description}
+\item[Scenario 1:]   
+In all future years, $F$ is set equal to max$F_{ABC}$. (Rationale:  Historically,
+TAC has been constrained by ABC, so this scenario provides a likely upper
+limit on future TACs).
+
+\item[Scenario 2:]   
+In `r nextyr` and `r nextyr+1` the catch is set equal to 1.30 million t
+and in future years $F$ is set equal to the Tier 3 estimate (Rationale: this 
+has been about equal to the catch level in recent years).
+
+\item[Scenario 3:]   
+In all future years, $F$ is set equal to the `r thisyr-6;print("-");thisyr-1` average $F$. (Rationale:
+For some stocks, TAC can be well below ABC, and recent average $F$ may provide a
+better indicator of $F_{TAC}$ than $F_{ABC}$.)
+
+\item[Scenario 4:]   
+In all future years, $F$ is set equal to $F_{60\%}$. (Rationale:  This
+scenario provides a likely lower bound on $F_{ABC}$ that still allows future
+harvest rates to be adjusted downward when stocks fall below reference levels.
+
+\item[Scenario 5:]   
+In all future years, $F$ is set equal to zero. (Rationale:  In
+extreme cases, TAC may be set at a level close to zero.)
+
+\item[Scenario 6:]   
+In all future years, F is set equal to $F_{OFL}$. (Rationale:  This scenario
+determines whether a stock is overfished. If the stock is expected to be 
+1) below its MSY level in `r thisyr` or 2) below half of its MSY level in `r thisyr` or below
+its MSY level in `r thisyr +10` under this scenario, then the stock is overfished.)
+
+\item[Scenario 7:]   
+In `r nextyr` and `r nextyr+1`, F is set equal to $maxFABC$, and in all subsequent years, F
+is set equal to $F_{OFL}$. (Rationale:  This scenario determines whether a stock is
+approaching an overfished condition. If the stock is 1) below its MSY level in
+`r nextyr+1` or 2) below 1/2 of its MSY level in `r nextyr+1` and expected to be below its MSY
+level in `r thisyr+12` under this scenario, then the stock is approaching an
+overfished condition).
+
+\end{description}
+
+The latter two scenarios are needed to satisfy the MSFCMA's requirement
+to determine whether a stock is currently in an overfished condition or
+is approaching an overfished condition (for Tier 3 stocks, the MSY level
+is defined as $B_{35\%}$).
+
+## Projections and status determination
+
+For the purposes of these projections, we present results based on
+selecting the $F_{40\%}$ harvest rate as the $F_{ABC}$ value and use
+$F_{35\%}$ as a proxy for $F_{MSY}$. Scenarios 1 through 7 were
+projected 14 years from `r thisyr+1` (\cref{tbl:tier3SSB} for Model
+23.0--including the 1978 year-class as is convention for Tier 3
+estimates). Under catches set to Tier 3 ABC estimates, the expected
+spawning biomass is well above $B_{35\%}$ and is expected to drop
+below $B_{40\%}$ by 2026 (given mean recruitment; @fig-tier3_proj and
+assuming catches \>2 million t in 2025).
+
+Any stock that is below its minimum stock size threshold (MSST) is
+defined to be overfished. Any stock that is expected to fall below its
+MSST in the next two years is defined to be approaching an overfished
+condition. Harvest scenarios 6 and 7 are used in these determinations as
+follows:
+
+Is the stock overfished? This depends on the stock's estimated spawning
+biomass in `r thisyr`:
+
+-   If spawning biomass for `r thisyr` is estimated to be below 1/2
+    $B_{35\%}$ the stock is below its MSST.
+
+-   If spawning biomass for `r thisyr` is estimated to be above
+    $B_{35\%}$, the stock is above its MSST.
+
+-   If spawning biomass for `r thisyr` is estimated to be above 1/2
+    $B_{35\%}$ but below $B_{35\%}$, the stock's status relative to MSST
+    is determined by referring to harvest scenario 6 (\cref{tbl:tier3C}
+    through \cref{tbl:tier3SSB}). If the mean spawning biomass for
+    `r thisyr + 10` is below $B_{35\%}$, the stock is below its MSST.
+    Otherwise, the stock is above its MSST.
+
+Is the stock approaching an overfished condition? This is determined by
+referring to harvest Scenario 7:
+
+-   If the mean spawning biomass for `r thisyr` is below 1/2 $B_{35\%}$,
+    the stock is approaching an overfished condition.
+
+-   If the mean spawning biomass for `r thisyr` is above $B_{35\%}$, the
+    stock is not approaching an overfished condition.
+
+-   If the mean spawning biomass for `r nextyr+1` is above 1/2
+    $B_{35\%}$ but below $B_{35\%}$, the determination depends on the
+    mean spawning biomass for `r nextyr+11`. If the mean spawning
+    biomass for `r nextyr+11` is below $B_{35\%}$, the stock is
+    approaching an overfished condition. Otherwise, the stock is not
+    approaching an overfished condition.
+
+For scenarios 6 and 7, we conclude that pollock is above MSST for the
+year `r thisyr`, and it is expected to be above the "overfished
+condition" based on Scenario 7 (the mean spawning biomass in `r thisyr`
+is between the 1/2 $B_{35\%}$ and $B_{35\%}$ estimate but by
+`r nextyr+11` the stock is above $B_{35\%}$; (\cref{tbl:tier3SSB}).
+Based on this, the EBS pollock stock is being fished below the
+overfishing level and is not approaching an overfished condition.
+
+To fulfill reporting requirements for [NOAA's Species Information
+System](https://www.fisheries.noaa.gov/resource/data/species-information-system),
+we computed the average fishing mortality rate corresponding to the
+specified OFL for the last complete year (`r thisyr-1`). This
+hypothetical `r thisyr-1` $F_{OFL}$ from this year's model was estimated
+to be 0.375 for EBS pollock (assuming this year's estimated 
+selectivity and weight-at-age for 2023).
+
+## ABC Recommendation
+
+ABC levels are affected by estimates of $F_{MSY}$ which depend
+principally on the estimated stock-recruitment steepness parameter,
+demographic schedules such as selectivity-at-age, maturity, and growth.
+The current stock size (both spawning and fishable) is estimated to be
+`r M$bmsystatus` average levels and projections indicate the potential
+for further declines. Updated data and analysis result in an estimate of
+`r thisyr` spawning biomass (`r M$curssbs` kt) which is about
+`r round(100*M$curssb/M$bmsy,0)`% of $B_{MSY}$ (`r M$bmsys` kt). This
+follows a short period of decline from 2017-2020 followed by a
+previously unexpected increase due to revised estimates of the 2018 year
+class. Treating all new data the same way as in the past, this estimate
+suggests that it would be the biggest year-class on record
+(`r M$yc2018s` age 1 numbers), but with considerable uncertainty.
+
+Given the same estimated aggregate fishing effort as in 2024,
+the stock trend would be stable and yield about 1.3 million t
+(Table 34).
+<!-- (\cref{tbl:dectbl}). -->
+
+### Should the ABC be reduced below the maximum permissible ABC?
+
+The SSC in its September 2018 minutes recommended that assessment
+authors and Plan Teams use the risk table below when determining whether
+to recommend an ABC lower than the maximum permissible. The details of
+the risk table are provided below. Given the concerns listed there, we
+recommend adopting Tier 3 projections for management until a full management
+procedure evaluation can be undertaken.
+
+\pagebreak
+
+\begin{table}[ht]
+\scalebox{0.88}{
+\begin{tabular}{p{0.7in}p{1.5in}p{1.5in}p{1.5in}p{1.5in}}
+\hline
+ &\multicolumn{4}{c}{\textbf{Considerations}} \\
+\hline
+ &\textbf{Assessment-related} & \textbf{ Population  dynamics} & \textbf
+ {Environmental \& ecosystem }    & \textbf{Fishery performance} \\
+\hline
+Level 1 No concern   
+& Typical to moderately increased uncertainty \& minor unresolved issues in assessment       
+& Stock trends are typical for the stock; recent recruitment is within normal range.    
+& No apparent environmental \& ecosystem concerns  
+&  No apparent fishery/resource-use performance and/or behavior concerns \\ 
+Level 2 Major Concern                    
+& Major problems with the stock assessment, very poor fits to data, high level of 
+uncertainty, strong retrospective bias. 
+& Stock trends are highly unusual; very rapid changes in stock abundance, or highly atypical recruitment patterns.                           
+& Multiple indicators showing consistent adverse signals a) across the same trophic level, 
+and/or b) up or down trophic levels (i.e., predators and prey of stock) 
+& Multiple indicators showing consistent adverse signals a) across different sectors, 
+and/or b) different gear types
+\\
+Level 3 Extreme concern                  
+& Severe problems with the stock assessment, severe retrospective bias. Assessment considered unreliable.          
+& Stock trends are unprecedented. More rapid changes in stock abundance than have ever been seen previously, or a very long stretch of poor recruitment compared to previous patterns. 
+& Extreme anomalies in multiple ecosystem indicators that are highly likely to impact the stock. Potential for cascading effects on other ecosystem components    
+& Extreme anomalies in multiple performance indicators that are highly like to
+impact the stock.
+\\
+\hline
+\end{tabular}
+}
+\end{table}
+
+The table is applied by evaluating the severity of four types of
+considerations that could be used to support a scientific recommendation
+to reduce the ABC from the maximum permissible. Examples of the types of
+concerns that might be relevant include the following (as identified by
+the work-group):
+
+1.  Assessment considerations
+
+    -   *Data-inputs:* biased ages, skipped surveys, lack of
+        fishery-independent trend data\
+    -   *Model fits:* poor fits to fits to fishery or survey data,
+        inability to simultaneously fit multiple data inputs.\
+    -   *Model performance:* poor model convergence, multiple minima in
+        the likelihood surface, parameters hitting bounds.\
+    -   *Estimation uncertainty:* poorly-estimated but influential year
+        classes.\
+    -   Retrospective bias in biomass estimates.
+
+2.  Population dynamics considerations---decreasing biomass trend, poor
+    recent recruitment, inability of the stock to rebuild, abrupt
+    increase or decrease in stock abundance.
+
+3.  Environmental/ecosystem considerations---trends in
+    environmental/ecosystem indicators, ecosystem model results,
+    decreases in ecosystem productivity, decreases in prey abundance or
+    availability, increases or increases in predator abundance or
+    productivity.
+
+4.  Fisheries considerations---fishery CPUE is showing a contrasting
+    pattern from the stock biomass trend, unusual spatial pattern of
+    fishing, changes in the percent of TAC taken, changes in the
+    duration of fishery openings."
+
+#### Assessment considerations
+
+The EBS pollock assessment model has appeared to track the stock from
+year-to-year based on retrospective analysis in previous assessments. In
+2024 two surveys showed decreases from the previous estimates (the ATS and AVO
+indices). The BTS index showed a substantive increase from 2023 estimate. 
+For the three new age-composition estimates available this year, they all
+indicated persistence in the 2018 year class. While the stock trends and
+age composition seems to be robustly estimated, we note that in the analyses
+presented in Sept 2024 (@ianellisept), the robustness of stock-productivity
+estimates was questioned, especially for the stock-recruitment relationship. 
+**Therefore we rated the assessment-related
+concern as Level 2, Major concern (if Tier 1), Level 1, no concern (if Tier 3).**
+
+#### Population dynamics considerations
+
+The age structure of EBS pollock has exhibited some peculiarities over
+time. On the positive side, some strong year-classes appear to have
+increased in abundance based on the bottom-trawl survey data (e.g., the
+1992, 2012, 2013 and 2018 year classes). Conversely, the period from
+2000--2007 had relatively poor year-class strengths which resulted in
+declines in stock below ${B_{msy}}$ and reduced TACs due to lower ABC
+values. Given new support for the strong year-class strength from 2018,
+it appears that the mean recruitment since 2000 has been nearly average
+but with greater variability than earlier years (@fig-mod_regimes). The
+stock is estimated to be above ${B_{msy}}$ at present, and projections
+indicate a increases given recent catch levels. Recruitment in the near
+term is about average and highly uncertain. Additional age-specific
+aspects of the spawning population indicate that the stock has increased
+from a low diversity of ages (for both the population and the mean age
+of the spawning stock weighted by spawning output @fig-age_diversity).
+**We therefore rated the population-dynamics concern as level 1, No
+Concern**
+
+#### Environmental/Ecosystem considerations
+
+**Summary for Environmental/Ecosystem considerations** The following
+summarizes “Environmental/Ecosystem” considerations (see @sec-ecorisk
+for details):
+
+  * **Environment:**  The EBS shelf experienced oceanographic conditions that
+  were largely average based on historical time series of multiple metrics over
+  the past year (August 2023 - August 2024). 
+
+  * **Prey:** Trends of prey for pollock were mostly low in 2024, with prey
+  conditions over the SEBS shelf being potentially more limiting while prey
+  conditions over the NBS shelf appear limiting for age-0 and juvenile pollock,
+  but sufficient for adult fish. The spatial distribution of adult pollock
+  appears to have overlapped with large ‘oceanic’ copepods, while rates of
+  cannibalism indicate reduced overlap with juvenile pollock. 
+  
+  *  **Competitors**: Trends in potential competitors were mixed over the shelf,
+  with pollock representing the greatest increase in biomass and potential
+  competitive
+  pressure.
+  
+  * **Predators**: Trends in potential predators increased over the shelf,
+  though spatial mismatch may mitigate realized predation pressure. Rates of
+  cannibalism remained low in 2024.
+
+Together, the most recent data available suggest an ecosystem risk Level 1 –
+Normal: *“No apparent ecosystem concerns related to biological status (e.g.,
+environment, prey, competition, predation), or minor concerns with uncertain
+impacts on the stock.”*
+
+#### Fishery performance
+
+As noted above, the 2024 fishery again experienced good nominal fishing
+rates though dropped slightly from the 2023 indicator.
+The 2024 fishery seemed to have generally smaller-than-expected pollock in the fishery
+and there was indications that the fish were unusually skinny given
+their length. The fleet dispersion (the relative distance or spread of
+the fishery in space) as shown in the past has indicated that the
+seasonal dispersion levels increased slightly but was still relatively
+low or average (indicating relatively good fishing; @fig-fleet_dispersal).
+
+The CPUE of PSC species and other bycatch declined in 2024. Sablefish,
+herring and Chinook salmon bycatch rates (per hour of fishing) continued to
+decrease from 2021 (except for a slight increase in herring CPUE during
+the B season from low levels; @fig-fsh_psc_cpue).
+
+The way the ABC control rule interacts with actual fishing is worth
+considering. Specifically, given the 2 million t OY cap for all of
+groundfish, when the EBS pollock stock is above target levels, the
+fishing effort is lower (a lower *F*). As it approaches the target
+($B_{MSY}$), it increases and then when it drops below, the fishing
+mortality rate is ratcheted downwards rapidly. This can be exacerbated
+when there are sudden unanticipated changes in survey estimates (like
+what was apparently the case in 2021 which caused the retrospective
+pattern to degrade). The mean weight-at-age for the 2021 B-season was
+near average, but in general, pollock were skinny given their length.
+However, concerns over the amount of 2-year old pollock in the 2020
+fishery data has been ameliorated with continued positive signs of that
+year-class which is projected to be an abundant number of 5-year olds in
+2023. For this reason, we **conclude that that the fishery performance
+warrants a score of 1, No Concern.**
+
+These results are summarized as:
+
+\begin{table}[ht]
+\begin{tabular}{p{1.5in}p{1.5in}p{1.5in}p{1.5in} }
+\hline
+ \multicolumn{4}{c}{Considerations}   \\
+Assessment-related & 
+Population dynamics  & 
+Environmental ecosystem  & 
+Fisheries\\
+\hline
+Level 2: Major concern  (contingent on Tier designation)&
+Level 1: No concern & 
+Level 1: No concern & 
+Level 1: No concern  \\
+\hline
+\end{tabular}
+\end{table}
+
+We generally strive to present two key types of information within a fisheries stock 
+assessment. First, we compile all available fishery dependent and fishery 
+independent data to evaluate trends in stock biomass and abundance.
+Second, we attempt to provide stock productivity estimates. For the latter,
+age-specific biological data are used to estimate growth, mortality, and 
+reproductive potential. Such information provides guidelines to avoid growth
+overfishing. An added productivity estimate, that following estimates of the
+stock recruitment relationship (SRR), can contribute to advice that avoids
+so called "recruitment" overfishing. This latter point is a key 
+contrast that distinguishes Tiers 1 and 2 within our FMP system from Tier 3 
+stock classifications. 
+
+
+In the past, the SSC has considered factors similar to those
+presented above and selected an ABC based on Tier 3 estimates. Last year
+the SSC requested examining Tier 2 values as an alternative. Unlike Tier
+3, using Tier 2 would have a constant buffer relative to the Tier 1
+value (at about 11%). Setting the ABC to Tier 3 levels provides a very
+large buffer but one that could be warranted given that the impact on
+subsequent spawning biomass levels will be much more variable and have a
+high probability of dropping below the target stock size and result in
+much reduced future ABCs under the current FMP. It is worth noting that
+fishing at the full Tier 1 ABC would imply a more than doubling of
+effort and well exceed the 2 million t groundfish catch limit. Even
+fishing at a full Tier 3 ABC shows there is a relatively high
+probability of falling below $B_{MSY}$ values or proxies thereof. Under
+our standard scenarios, Alternative 3 shows trajectories if fishing
+effort is held equal to the recent 5-year average. It is noteworthy that
+this provides stock sizes that have a good probability of being above
+targets and avoiding drastic reductions in yield (lower overall
+variability in ABC/yields; @fig-tier3_proj_alt3).
+
+The SSC has requested "an explicit set of concerns that explain the ABC
+adjustment." In response, we direct attention to the decision table
+(Table 34)
+<!-- (\cref{tbl:dectbl})  -->
+and the fact that the biological basis for the
+continued stock productivity has most to do with the OY constraint which
+has effectively maintained fishery production at around 1.3 million t
+since 1990. Demonstrations that would allow fishing to near $F_{MSY}$
+catch quantities would show that catch variability would be extremely
+high (and unrealistic given current capacity and OY limits for combined
+BSAI groundfish; @ianelli2005). Furthermore, the frequency of being at
+much lower spawning stock sizes would be much higher, and would likely
+be riskier and fishing effort would need to be much higher. While the
+biological basis for ABC setting is founded in sound conservation of
+spawning biomass, the history of the current fishery productivity should
+inform desirable biomass. In only 6 of the 41 years since 1981 has the
+stock been below the $B_{MSY}$ level (15% of the years). The mean
+spawning biomass over this period has averaged about
+`r round(100*(mean(M$SSB[M$SSB[,1]>1980,2])/M$bmsy-1),0)`% higher than
+the estimated $B_{MSY}$. In terms of an actual "management target", Punt
+et al. (2013) developed some robust estimators for $B_{MEY}$ (Maximum
+Economic Yield) noting that a typical target would be
+1.2$\times B_{MSY}$ or about
+`r round((mean(M$SSB[M$SSB[,1]>1980,2])/(1.2*M$bmsy)-1)*100,0)`% lower
+than the mean value or a target female spawning biomass at
+`r round(1.2*M$bmsy/1000,3)` million t. It therefore seems worth
+considering developing an explicit harvest control rule that achieves
+the level of productivity observed over the past 30 years.
+
+In recent years when the pollock biomass was estimated to be well above
+average, the catch was constrained by other factors. Specifically, the 2
+million t BSAI groundfish catch limit and bycatch avoidance measures has
+an impact on the potential for large increases in catch. As the stock is
+presently estimated to be below $B_{MSY}$, the maximum permissible ABC
+under the FMP can become the limiting factor for TAC specification.
+Unfortunately, this ABC can ratchet down quickly because as the stock
+declines further below this target stock size, the ABC fishing mortality
+rate is adjusted downwards nearly proportionately. This part of the FMP
+control rule can create high variability in the TAC. Less variability in
+the catch, accordingly, would also result in less spawning stock
+variability and reduce risks to the fishery should the period of poor
+recruitment continue.
+
+To more fully evaluate these considerations performance indicators as
+modified from Ianelli et al. (2012) were developed to evaluate some
+near-term risks given alternative `r nextyr` catch values. These
+indicators and rationale for including them are summarized in
+Table 33.
+<!-- \cref{tbl:dectabledesc}. -->
+Model 23 results for these indicators are provided in Table 34.
+<!-- \cref{tbl:dectbl}.  -->
+Each column of this table uses a fixed `r nextyr` catch and assumes the same effort for the
+four additional projection years (`r nextyr+1`--`r nextyr+4`). Given
+this specification, there is a low probability that any of the catches
+shown in the first row would exceed the $F_{MSY}$ level. Also, in the
+near term it appears unlikely that the spawning stock will be below
+$B_{MSY}$ (rows 3 and 4). Relative to the historical mean spawning
+biomass, by `r nextyr` it is more likely than not that the spawning
+biomass will be lower than the historical mean (fifth row). The range of
+catches examined have relatively small or no impact on the age diversity
+indicators. The table indicates that for the 2024 catch to equal the
+2023 value, about the same level of fishing effort would be required. In
+terms of catch advice, the results presented in the decision table
+indicates that catches above 1.3 million t will very likely result in
+`r nextyr+1` spawning stock estimates being below the long term mean
+(but above $B_{MSY}$).
+
+<!-- In the past, another approach/rationale for stabilizing effort by -->
+<!-- setting the fishing mortality equal to the current year. Doing so this -->
+<!-- year suggests setting the fishing mortality to `r thisyr` levels results -->
+<!-- in a catch of `r M$abc1constFs` t. Given the revisions to last year's -->
+<!-- model results and the positive increases in stock size, maintaining a -->
+<!-- constant fishing mortality rate seems unnecessary at this time. -->

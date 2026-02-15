@@ -1,0 +1,21 @@
+<div style="margin-bottom: 1.5in;"></div>
+\vspace{0.5in}
+
+
+**This report may be cited as:**  
+Ianelli, J., T. Honkalehto, S. Wassermann,  A. McCarthy, S. Steinessen,
+C. McGilliard, and E. Siddon. 2024. Assessment of walleye pollock in the
+eastern Bering Sea. North Pacific Fishery Management Council,
+Anchorage, AK. Available [here](https://www.npfmc.org/library/safe-reports/).
+
+date: 11/15/2024
+
+
+\vspace{2.0in}
+<!-- \medskip % or \bigskip for larger spacing -->
+
+<!-- <div style="margin-bottom: 4.5in;"></div> -->
+<!--  *This information is distributed solely for the purpose of pre-dissemination -->
+<!--  peer review under applicable information quality guidelines. It has not been -->
+<!--  formally disseminated by the National Marine Fisheries Service and should not -->
+<!--  be construed to represent any agency determination or policy.* -->

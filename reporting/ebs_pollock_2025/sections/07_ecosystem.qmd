@@ -1,0 +1,127 @@
+# Additional ecosystem considerations {#Additional_ecosystem}
+
+In general, a number of key issues for ecosystem conservation and
+management can be highlighted. These include:
+
+-   Preventing overfishing;
+
+-   Avoiding habitat degradation;
+
+-   Minimizing incidental bycatch;
+
+-   Monitoring bycatch and the level of discards; and
+
+-   Considering multi-species trophic interactions relative to harvest
+    policies.
+
+For the case of pollock in the Eastern Bering Sea, the NPFMC and NMFS
+continue to manage the fishery on the basis of these issues in addition
+to the single- species harvest approach (Hollowed et al. 2011). The
+prevention of overfishing is clearly set out as the main guideline for
+management. Habitat degradation has been minimized in the pollock
+fishery by converting the industry to pelagic-gear only. Bycatch in the
+pollock fleet is closely monitored by the NMFS observer program and
+managed on that basis. Discard rates of many species have been reduced
+in this fishery and efforts to minimize bycatch continue.
+
+In comparisons of the Western Bering Sea (WBS) with the Eastern Bering
+Sea using mass-balance food-web models based on 1980--85 summer diet
+data, @aydin2002 found that the production in these two systems is quite
+different. On a per-unit-area measure, the western Bering Sea has higher
+productivity than the EBS. Also, the pathways of this productivity are
+different with much of the energy flowing through epifaunal species
+(e.g., sea urchins and brittlestars) in the WBS whereas for the EBS,
+crab and flatfish species play a similar role. In both regions, the
+keystone species in 1980--85 were pollock and Pacific cod. This study
+showed that the food web estimated for the EBS ecosystem appears to be
+relatively mature due to the large number of interconnections among
+species. In a more recent study based on 1990--93 diet data, pollock
+remain in a central role in the ecosystem. The diet of pollock is
+similar between adults and juveniles with the exception that adults
+become more piscivorous (with consumption of pollock by adult pollock
+representing their third largest prey item).
+
+Regarding specific small-scale ecosystems of the EBS, Ciannelli et al.
+(2004a, 2004b) presented an application of an ecosystem model scaled to
+data available around the Pribilof Islands region. They applied
+bioenergetics and foraging theory to characterize the spatial extent of
+this ecosystem. They compared energy balance, from a food web model
+relevant to the foraging range of northern fur seals and found that a
+range of 100 nautical mile radius encloses the area of highest energy
+balance representing about 50% of the observed foraging range for
+lactating fur seals. This has led to a hypothesis that fur seals depend
+on areas outside the energetic balance region. This study develops a
+method for evaluating the shape and extent of a key ecosystem in the EBS
+(i.e., the Pribilof Islands). Furthermore, the overlap of the pollock
+fishery and northern fur seal foraging habitat has been identified (see
+@sterling2004, @zeppelin2006).
+
+A brief summary of these two perspectives (ecosystem effects on pollock
+stock and pollock fishery effects on ecosystem) is given in
+(\cref{tbl:ecosystab}). Unlike the food-web models discussed above,
+examining predators and prey in isolation may overly simplify
+relationships. This table serves to highlight the main connections and
+the status of our understanding or lack thereof.
+
+## Ecosystem effects on the EBS pollock stock and fishery effects on the ecosystem.
+
+These two topics are combined here noting that the presentation in
+@ianelli2023 is unchanged and updated summary of current conditions is
+provided in an appendix. Relative to habitat, @hollowed2012 provided an
+extensive review of habitat and density for age-0 and age-1 pollock
+based on survey data. A separate section presented again this year
+updates a multispecies model with more recent data and is presented as a
+supplement to the BSAI SAFE report. This approach incorporates a number
+of simplifications for the individual species data and fisheries
+processes (e.g., constant fishery selectivity and the use of
+design-based survey indices for biomass). However, that model mimics the
+biomass levels and trends with the single species reasonably well. It
+also allows specific questions to be addressed regarding pollock TACs.
+For example, since predation (and cannibalism) is explicitly modeled,
+the impact of relative stock sizes on subsequent recruitment to the
+fishery can be now be directly estimated and evaluated (in the model
+presented here, cannibalism is explicitly accounted for in the assumed
+Ricker stock-recruit relationship).
+
+The pollock fishery is executed using pelagic fishing gear. This is one
+reason that the bycatch of non- target species is small relative to the 
+magnitude of the fishery (\cref{tbl:nontargbycatch}). 
+Jellyfish represent the largest component
+of the bycatch of non-target species and had averaged around 5--6 kt per
+year but more than doubled in 2014, then dropping again in 2015. The
+2018 value was high, dropped and then was again high in 2021. The data
+on non-target species shows a high degree of inter-annual variability,
+which reflects the spatial variability of the fishery and high
+observation error. This variability may reduce the ability to detect
+significant trends for bycatch species.
+
+The catch of other target species in the pollock fishery (defined as any
+trawl set where the catch represents more than 80% of the catch)
+represents about 1% of the total pollock catch. Incidental catch of
+Pacific cod has varied but after a period of low catch levels it
+increased to over 9,000 t in 2020 and 2021 but in 2022 was under 4
+thousand t (\cref{tbl:fmpbycatch}). There has been a marked increase in
+the incidental catch of Pacific ocean perch in the since 2014 with a
+peak just under 8 thousand t in 2019. The incidental catch of sablefish
+peaked in 2020 at about 3.5 thousand t but was less that 300 t in 2022.
+The incidental catch of pollock in other target fisheries is more than
+double the bycatch of target species in the pollock fishery with the
+largest pollock catches in the yellofin sole and Pacific cod fisheries
+(\cref{tbl:pollbycatch}).
+
+The number of non-Chinook salmon (nearly all made up of chum salmon)
+taken incidentally varies considerably over time. The bycatch increased
+since 2014 with the 2017 number in excess of 465 thousand fish, the
+third highest non-Chinook salmon bycatch that's been observed since
+1991. Since then, 7 of the top 10 highest bycatch years have occurred
+with nearly 550 thousand taken in 2021 (\cref{tbl:pscbycatch}). Chinook
+salmon bycatch has varied (42% CV since 2011) and averaged just under 19
+thousand fish from 2011-2023 (\cref{tbl:pscbycatch}). After a recent
+high bycatch of over 32,000 fish in 2020, the 2022 and 2023 bycatch was
+6,415 and 11,750 Chinook salmon, respectively. @ianelli2014 provided
+estimates of the bycatch impact on Chinook salmon runs to the coastal
+west Alaska region and found that the peak bycatch levels exceeded 7% of
+the total run return. Since 2011, the impact has been estimated to be
+below 2%. Updated estimates given new genetic information and these
+levels of PSC as provided to the Council continue to suggest that the
+impact is low.
